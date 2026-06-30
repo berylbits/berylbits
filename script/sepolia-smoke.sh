@@ -8,7 +8,7 @@ set -a
 source .env
 set +a
 
-RPC_URL="${RPC_URL:-https://sepolia.base.org}"
+RPC_URL="${RPC_URL:-${BASE_SEPOLIA_RPC_URL:-https://sepolia.base.org}}"
 PRIVATE_KEY="${SEPOLIA_TEST_PRIVATE_KEY:-$DEPLOYER_PRIVATE_KEY}"
 ACTOR="$DEPLOYER_ADDRESS"
 ONE_UNIT="1000000000000000000"
@@ -31,7 +31,11 @@ field() {
 }
 
 tx_hash() {
-  field "transactionHash"
+  awk '
+    $1 == "transactionHash" { print $2; found = 1 }
+    /^0x[0-9a-fA-F]+$/ && length($1) == 66 { hash = $1 }
+    END { if (found != 1 && hash != "") print hash }
+  '
 }
 
 echo "Beryl Bits Sepolia smoke"

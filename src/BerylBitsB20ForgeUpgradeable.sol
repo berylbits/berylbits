@@ -22,6 +22,7 @@ contract BerylBitsB20ForgeUpgradeable is BerylBitsUpgradeableBase {
     error EmptyRedeem();
     error CurveNotSet();
     error ZeroCurve();
+    error ZeroAddress();
 
     modifier nonReentrant() {
         require(!_entered, "REENTRANCY");
@@ -36,6 +37,7 @@ contract BerylBitsB20ForgeUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function initialize(address token_, address nft_, address admin) external initializer {
+        if (token_ == address(0) || nft_ == address(0) || admin == address(0)) revert ZeroAddress();
         __BerylBitsUpgradeableBase_init(admin);
         token = IBerylBitsB20Like(token_);
         nft = BerylBitsB20NFTUpgradeable(nft_);

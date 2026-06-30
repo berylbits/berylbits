@@ -52,6 +52,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function initialize(address admin) external initializer {
+        if (admin == address(0)) revert ZeroAddress();
         __BerylBitsUpgradeableBase_init(admin);
         _name = "Beryl Bits";
         _symbol = "BBITS-NFT";
@@ -171,6 +172,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function traitSet(uint256 tokenId) public view returns (TraitSet memory traits) {
+        ownerOf(tokenId);
         return _traitsFromSeed(tokenSeed[tokenId], tokenId);
     }
 
@@ -180,12 +182,36 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function _traitsFromSeed(bytes32 seed, uint256 tokenId) internal pure returns (TraitSet memory traits) {
-        traits.berylColor = _pickTrait(seed, 0, 100, [uint256(34), 58, 76, 89, 97, 100], ["Aquamarine", "Emerald", "Heliodor", "Morganite", "Goshenite", "Red Beryl"]);
-        traits.cut = _pickTrait(seed, 1, 100, [uint256(34), 58, 76, 90, 98, 100], ["Hex", "Prism", "Shard", "Step", "Needle", "Royal"]);
-        traits.facetPattern = _pickTrait(seed, 2, 100, [uint256(30), 54, 75, 90, 98, 100], ["Plain", "Cross", "Crown", "Deep", "Star", "Mythic"]);
-        traits.inclusion = _pickTrait(seed, 3, 100, [uint256(40), 66, 84, 94, 99, 100], ["None", "Vein", "Bubble", "Rutiled", "Core", "Ancient"]);
-        traits.clarity = _pickTrait(seed, 4, 100, [uint256(42), 68, 86, 96, 99, 100], ["Clear", "Bright", "Glass", "Prismatic", "Flawless", "Singular"]);
-        traits.backgroundName = _pickTrait(seed, 5, 100, [uint256(32), 56, 74, 88, 96, 100], ["Base Grid", "Deep Blue", "Vault", "Signal", "Night", "Abyss"]);
+        traits.berylColor = _pickTrait(
+            seed,
+            0,
+            100,
+            [uint256(34), 58, 76, 89, 97, 100],
+            ["Aquamarine", "Emerald", "Heliodor", "Morganite", "Goshenite", "Red Beryl"]
+        );
+        traits.cut = _pickTrait(
+            seed, 1, 100, [uint256(34), 58, 76, 90, 98, 100], ["Hex", "Prism", "Shard", "Step", "Needle", "Royal"]
+        );
+        traits.facetPattern = _pickTrait(
+            seed, 2, 100, [uint256(30), 54, 75, 90, 98, 100], ["Plain", "Cross", "Crown", "Deep", "Star", "Mythic"]
+        );
+        traits.inclusion = _pickTrait(
+            seed, 3, 100, [uint256(40), 66, 84, 94, 99, 100], ["None", "Vein", "Bubble", "Rutiled", "Core", "Ancient"]
+        );
+        traits.clarity = _pickTrait(
+            seed,
+            4,
+            100,
+            [uint256(42), 68, 86, 96, 99, 100],
+            ["Clear", "Bright", "Glass", "Prismatic", "Flawless", "Singular"]
+        );
+        traits.backgroundName = _pickTrait(
+            seed,
+            5,
+            100,
+            [uint256(32), 56, 74, 88, 96, 100],
+            ["Base Grid", "Deep Blue", "Vault", "Signal", "Night", "Abyss"]
+        );
         traits.className = _className(tokenId);
         traits.mythic = uint256(keccak256(abi.encode(seed, "MYTHIC"))) % 100 == 0;
         traits.radiant = uint256(keccak256(abi.encode(seed, "RADIANT"))) % 1000 == 0;
@@ -240,7 +266,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
             }
         }
 
-        return string.concat(svg, _effects(traits), "</svg>");
+        return string.concat(svg, _classFrame(traits.className), _effects(traits), "</svg>");
     }
 
     /// @dev Animated overlays for the rare tiers. Mythic adds twinkling sparkles;
@@ -260,7 +286,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
                 fx,
                 '<g transform="skewX(-18)"><rect x="-60" y="-40" width="34" height="400" fill="#ffffff" opacity="0.16">',
                 '<animateTransform attributeName="transform" type="translate" values="0 0;480 0" dur="2.4s" repeatCount="indefinite"/>',
-                '</rect></g>'
+                "</rect></g>"
             );
         }
 
@@ -299,9 +325,11 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         string memory color = _berylColor(traits.berylColor);
         string memory light = _lightColor(traits.clarity);
         string memory shadow = _shadowColor(traits.berylColor);
+        string memory clarityMark = _clarityPixel(x, y, traits.clarity);
 
         if (_inclusionPixel(x, y, traits.inclusion)) return traits.mythic ? "#ffd66e" : "#ffffff";
         if (_facetPixel(x, y, traits.facetPattern)) return light;
+        if (bytes(clarityMark).length != 0) return clarityMark;
         if ((x <= 6 && y >= 6) || (x == 5 && y >= 5)) return shadow;
         if ((x >= 9 && y <= 9) || (x == 10 && y >= 5 && y <= 10)) return light;
         return color;
@@ -355,12 +383,35 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
 
     function _facetPixel(uint256 x, uint256 y, string memory facetPattern) internal pure returns (bool) {
         bytes32 kind = keccak256(bytes(facetPattern));
+        if (kind == keccak256("Plain")) return false;
         if (kind == keccak256("Cross")) return (x == 7 && y >= 5 && y <= 10) || (y == 7 && x >= 5 && x <= 10);
         if (kind == keccak256("Crown")) return (y == 5 && x >= 6 && x <= 9) || (x == 8 && y >= 4 && y <= 8);
         if (kind == keccak256("Deep")) return (x + y == 14 && y >= 5 && y <= 10) || (x == 8 && y >= 6 && y <= 11);
         if (kind == keccak256("Star")) return (x == 8 && y >= 5 && y <= 10) || (x + y == 15 && y >= 5 && y <= 10);
-        if (kind == keccak256("Mythic")) return (x == 8 && y >= 4 && y <= 11) || (y == 8 && x >= 5 && x <= 10) || (x + y == 15 && y >= 5 && y <= 10);
+        if (kind == keccak256("Mythic")) {
+            return (x == 8 && y >= 4 && y <= 11) || (y == 8 && x >= 5 && x <= 10) || (x + y == 15 && y >= 5 && y <= 10);
+        }
         return (x == 8 && y >= 5 && y <= 10) || (x + y == 15 && y >= 6 && y <= 9);
+    }
+
+    function _clarityPixel(uint256 x, uint256 y, string memory clarity) internal pure returns (string memory) {
+        bytes32 kind = keccak256(bytes(clarity));
+        if (kind == keccak256("Bright") && ((y == 5 && x >= 7 && x <= 9) || (x == 9 && y == 6))) return "#ffffff";
+        if (kind == keccak256("Glass") && ((x == 7 && y >= 5 && y <= 10) || (x == 9 && y >= 6 && y <= 9))) {
+            return "#d8fbff";
+        }
+        if (kind == keccak256("Prismatic")) {
+            if (x + y == 14 && y >= 5 && y <= 10) return "#ff8fd8";
+            if (x + y == 15 && y >= 5 && y <= 10) return "#ffe66d";
+            if (x + y == 16 && y >= 5 && y <= 10) return "#8fffe0";
+        }
+        if (kind == keccak256("Flawless") && ((x >= 7 && x <= 8 && y >= 6 && y <= 9) || (x == 9 && y == 7))) {
+            return "#ffffff";
+        }
+        if (kind == keccak256("Singular") && ((x == 8 && y == 8) || (x == 7 && y == 8) || (x == 8 && y == 7))) {
+            return "#ffe59a";
+        }
+        return "";
     }
 
     function _inclusionPixel(uint256 x, uint256 y, string memory inclusion) internal pure returns (bool) {
@@ -374,19 +425,36 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         return false;
     }
 
-    function _backgroundPixel(uint256 x, uint256 y, string memory backgroundName) internal pure returns (string memory) {
+    function _backgroundPixel(uint256 x, uint256 y, string memory backgroundName)
+        internal
+        pure
+        returns (string memory)
+    {
         bytes32 kind = keccak256(bytes(backgroundName));
-        if (kind == keccak256("Abyss") && ((x == 1 && y == 1) || (x == 14 && y == 13))) return "#1e2d5e";
-        if (kind == keccak256("Signal") && ((y == 2 && x <= 1) || (y == 13 && x >= 14))) return "#17376f";
+        if (kind == keccak256("Deep Blue") && ((x == 2 && y == 2) || (x == 12 && y == 3) || (x == 4 && y == 13))) {
+            return "#234c9c";
+        }
+        if (kind == keccak256("Vault") && (x == 1 || x == 14 || y == 1 || y == 14)) return "#1a2f65";
+        if (kind == keccak256("Signal") && ((y == 2 && x <= 2) || (y == 13 && x >= 13) || x + y == 15)) {
+            return "#1f5fb8";
+        }
+        if (kind == keccak256("Night") && ((x + y) % 7 == 0)) return "#132b61";
+        if (kind == keccak256("Abyss") && ((x == 1 && y == 1) || (x == 14 && y == 13) || (x == 2 && y == 12))) {
+            return "#263c7a";
+        }
         if ((x == y && x % 5 == 0) || (x == 2 && y == 12) || (x == 13 && y == 3)) return "#17376f";
         return "";
     }
 
     function _px(uint256 x, uint256 y, string memory color) internal pure returns (string memory) {
         return string.concat(
-            '<rect x="', (x * 20).toString(),
-            '" y="', (y * 20).toString(),
-            '" width="20" height="20" fill="', color, '"/>'
+            '<rect x="',
+            (x * 20).toString(),
+            '" y="',
+            (y * 20).toString(),
+            '" width="20" height="20" fill="',
+            color,
+            '"/>'
         );
     }
 
@@ -398,6 +466,27 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         if (kind == keccak256("Night")) return "#081631";
         if (kind == keccak256("Abyss")) return "#040814";
         return "#112a5c";
+    }
+
+    function _classFrame(string memory className) internal pure returns (string memory) {
+        bytes32 kind = keccak256(bytes(className));
+        if (kind == keccak256("Founder Bit")) {
+            return string.concat(
+                '<rect x="0" y="0" width="320" height="20" fill="#ffd66e"/>',
+                '<rect x="0" y="300" width="320" height="20" fill="#ffd66e"/>',
+                '<rect x="0" y="0" width="20" height="320" fill="#ffd66e"/>',
+                '<rect x="300" y="0" width="20" height="320" fill="#ffd66e"/>'
+            );
+        }
+        if (kind == keccak256("Signal Bit")) {
+            return string.concat(
+                '<rect x="0" y="0" width="60" height="20" fill="#64d8ff"/>',
+                '<rect x="0" y="0" width="20" height="60" fill="#64d8ff"/>',
+                '<rect x="260" y="300" width="60" height="20" fill="#64d8ff"/>',
+                '<rect x="300" y="260" width="20" height="60" fill="#64d8ff"/>'
+            );
+        }
+        return '<rect x="0" y="0" width="320" height="320" fill="none" stroke="#07112d" stroke-width="20"/>';
     }
 
     function _berylColor(string memory berylColor) internal pure returns (string memory) {
@@ -443,7 +532,10 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         emit Transfer(from, to, tokenId);
     }
 
-    function _checkOnERC721Received(address from, address to, uint256 tokenId, bytes memory data) private returns (bool) {
+    function _checkOnERC721Received(address from, address to, uint256 tokenId, bytes memory data)
+        private
+        returns (bool)
+    {
         if (to.code.length == 0) return true;
         try IERC721Receiver(to).onERC721Received(msg.sender, from, tokenId, data) returns (bytes4 retval) {
             return retval == IERC721Receiver.onERC721Received.selector;

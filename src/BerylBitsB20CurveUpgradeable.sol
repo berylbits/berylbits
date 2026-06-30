@@ -13,7 +13,7 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     uint256 public constant BUY_FEE_BPS = 800;
     uint256 public constant SELL_PAYOUT_BPS = 9_200;
     uint256 public constant BPS_DENOMINATOR = 10_000;
-    uint256 public constant PUBLIC_UNITS = 9_975;
+    uint256 public constant PUBLIC_UNITS = 10_000;
 
     uint256[8] internal _bandCeilings;
     uint256[8] internal _bandPrices;
@@ -24,19 +24,6 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
 
     bool private _entered;
 
-    // --- V3 storage (appended for upgrade; do not reorder) ---
-    // Credible on-chain commitment: the team wallet cannot pull ETH out of the
-    // curve until public demand has pushed `marketOutstandingUnits` to the
-    // unlock threshold, ensuring enough ETH backing exists before any team exit.
-    address public teamWallet;
-    uint256 public teamSellUnlockUnits;
-
-    // --- V5 storage (appended for upgrade; do not reorder) ---
-    // Fair-launch speed bump: caps curve-bought units per wallet. Admin-configurable
-    // (0 = unlimited). A soft deterrent against one-tx sweeps / whales, not sybil-proof.
-    uint256 public maxBuyUnitsPerWallet;
-    mapping(address account => uint256 units) public curveBoughtUnits;
-
     error AmountZero();
     error PublicCapExceeded();
     error InsufficientPayment(uint256 required, uint256 provided);
@@ -46,11 +33,7 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     error CannotRescueB20();
     error CostExceedsMaximum(uint256 cost, uint256 maxCost);
     error PayoutBelowMinimum(uint256 payout, uint256 minPayout);
-    error TeamSellLocked(uint256 currentUnits, uint256 unlockUnits);
-    error WalletBuyCapExceeded(uint256 attempted, uint256 cap);
-
-    event TeamSellLockUpdated(address indexed teamWallet, uint256 unlockUnits);
-    event MaxBuyUnitsPerWalletUpdated(uint256 maxUnits);
+    error ZeroAddress();
 
     modifier nonReentrant() {
         require(!_entered, "REENTRANCY");
@@ -65,10 +48,11 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function initialize(address token_, address admin, address treasury_) external initializer {
+        if (token_ == address(0) || admin == address(0) || treasury_ == address(0)) revert ZeroAddress();
         __BerylBitsUpgradeableBase_init(admin);
         token = IBerylBitsB20Like(token_);
         treasury = treasury_;
-        _bandCeilings = [uint256(1_250), 2_500, 3_750, 5_000, 6_250, 7_500, 8_750, 9_975];
+        _bandCeilings = [uint256(1_250), 2_500, 3_750, 5_000, 6_250, 7_500, 8_750, 10_000];
         _bandPrices = [
             uint256(0.0005 ether),
             0.00065 ether,
@@ -121,17 +105,11 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function sellTo(uint256 unitCount, uint256 minPayout, address payoutRecipient) external nonReentrant whenNotPaused {
+        if (payoutRecipient == address(0)) revert ZeroAddress();
         _sell(unitCount, minPayout, payoutRecipient);
     }
 
     function _buy(uint256 unitCount, uint256 maxCost) internal {
-        uint256 cap = maxBuyUnitsPerWallet;
-        if (cap != 0) {
-            uint256 bought = curveBoughtUnits[msg.sender] + unitCount;
-            if (bought > cap) revert WalletBuyCapExceeded(bought, cap);
-            curveBoughtUnits[msg.sender] = bought;
-        }
-
         uint256 totalCost = quoteBuy(unitCount);
         if (totalCost > maxCost) revert CostExceedsMaximum(totalCost, maxCost);
         if (msg.value < totalCost) revert InsufficientPayment(totalCost, msg.value);
@@ -147,14 +125,6 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function _sell(uint256 unitCount, uint256 minPayout, address payoutRecipient) internal {
-        // Team exit is gated until public demand reaches the unlock threshold.
-        // Checked on the ETH recipient so direct sells, sellTo, and redeemAndSell
-        // routing all respect the same commitment.
-        address teamWallet_ = teamWallet;
-        if (teamWallet_ != address(0) && payoutRecipient == teamWallet_ && marketOutstandingUnits < teamSellUnlockUnits) {
-            revert TeamSellLocked(marketOutstandingUnits, teamSellUnlockUnits);
-        }
-
         uint256 payout = quoteSell(unitCount);
         if (payout < minPayout) revert PayoutBelowMinimum(payout, minPayout);
         if (address(this).balance < payout) revert InsufficientLiquidity(payout, address(this).balance);
@@ -167,28 +137,14 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     }
 
     function rescueExcessETH(address payable to, uint256 amount) external onlyRole(RESCUE_ROLE) nonReentrant {
+        if (to == address(0)) revert ZeroAddress();
         uint256 excess = excessETH();
         if (amount > excess) revert RescueWouldBreakLiabilities(amount, excess);
         _sendETH(to, amount);
     }
 
-    /// @notice Set the team wallet and the public-demand threshold below which the
-    /// team wallet cannot pull ETH out of the curve. Set `unlockUnits` to 0 to disable.
-    function setTeamSellLock(address teamWallet_, uint256 unlockUnits) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        teamWallet = teamWallet_;
-        teamSellUnlockUnits = unlockUnits;
-        emit TeamSellLockUpdated(teamWallet_, unlockUnits);
-    }
-
-    /// @notice Set the per-wallet curve-buy cap in units. Set to 0 to disable (unlimited).
-    /// @dev A fair-launch speed bump; not sybil-proof. Typically tightened at launch and
-    /// lifted once the initial demand settles.
-    function setMaxBuyUnitsPerWallet(uint256 maxUnits) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        maxBuyUnitsPerWallet = maxUnits;
-        emit MaxBuyUnitsPerWalletUpdated(maxUnits);
-    }
-
     function rescueERC20(address asset, address to, uint256 amount) external onlyRole(RESCUE_ROLE) {
+        if (asset == address(0) || to == address(0)) revert ZeroAddress();
         if (asset == address(token)) revert CannotRescueB20();
         IERC20(asset).safeTransfer(to, amount);
     }

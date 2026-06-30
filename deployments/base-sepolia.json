@@ -1,263 +1,119 @@
 {
   "network": "base-sepolia",
   "chainId": 84532,
-  "deployer": "0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa",
-  "admin": "0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa",
-  "treasury": "0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa",
-  "team": "0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa",
-  "b20": {
-    "token": "0xB20000000000000000000069d62bC417C3c5ca7E",
-    "name": "Beryl Bits",
-    "symbol": "BBITS",
-    "salt": "0x8079abd3ce312289af81d63e46d22ff2a5f63a5972224c0b05fabaebc0ccc820",
-    "supplyCap": "10000000000000000000000",
-    "teamSupply": "25000000000000000000",
-    "createTx": "0x682cf2f945c994bb1c192b2e6b23abe67dd591faac81187745e357a7e2ae9452",
-    "nativeRoleHashes": {
-      "MINT_ROLE": "0x154c00819833dac601ee5ddded6fda79d9d8b506b911b3dbd54cdb95fe6c3686",
-      "BURN_ROLE": "0xe97b137254058bd94f28d2f3eb79e2d34074ffb488d042e3bc958e0a57d2fa22"
-    }
-  },
-  "upgradeableContracts": {
-    "nftImplementation": "0xB0668f599828d7517d0482B531798ca08A4cB40c",
-    "nftProxy": "0x3848C9d288bef5083Ea6ca6C5262C7763559d427",
-    "forgeImplementation": "0x26CBe98F63680221f99bB59f0994ec38D7e98CD8",
-    "forgeProxy": "0x272d1CBdf4f8D7091A958Af28746990a921BBd68",
-    "curveImplementation": "0x808E61beD4524e507998f4297400bA56b19fC050",
-    "curveProxy": "0xE9515020348f02cc2979163377d31629b4C77A6B",
-    "curveProxyLegacy5Band": "0x5A0Ee112843DdA023b778c77cffb9904407188E0"
-  },
-  "deployTxs": {
-    "nftImplementation": "0xeab040335c29d76aed686524373998f8143b06ca0d8a2b0b116a41014dfec18b",
-    "nftProxy": "0x72f8823615e7b50691e97090169d0d8b57f1416b4ce29c2cb1061ccad16c610e",
-    "forgeImplementation": "0x460825362d7ae2c1881b4fc62ad32c8dee5ff29574256a1ad250234f04965fc7",
-    "forgeProxy": "0xc4baf1cbd9280f147ffabe682073fe28e157e517c7dbd449fa5b506e39454239",
-    "curveImplementation": "0x3908a5f44b8a7a25deda59c8c9b6f7df4cb04469af2378894e9d2e23895c5ef0",
-    "curveProxy": "0xfa37dd82169130d65383096655f4c215bcec0353913a87f0a5edc57ce4c88b37",
-    "nftForgeRoleGrant": "0xce16917b76b108af76bc9c3f75cd8403d5e2d45f81498344ad0baf70f1da1e97",
-    "forgeInitializeV2": "0x6b587e283ab0935899eac248d6d825e3a8fed05b28e2d5cbba118ad9a86dd04d"
-  },
-  "v2UpgradeTxs": {
-    "curveImplementation": "0x60b1dbb8e18521935dea04b2fb47edb37bea826de691795df591994997708bb6",
-    "curveUpgrade": "0xd473eb024711b106cd19b0ac1f5ccb31cb5d6978d8f98a6d113391990665f28d",
-    "forgeImplementation": "0x300c0fa70d042fa5c50b2bdf1142685d4216cebe2cd72f79e44cc87d795746d2",
-    "forgeUpgradeAndInitializeV2": "0xe646b57140ddb75f934a81bd9a808f4ca56a99a167326dcf385220a56963eb52"
-  },
-  "economicsUpgradeTxs": {
-    "date": "2026-06-26",
-    "curveImplementation": "0x99575bd9308ae4aebfb494de5a8a84a80ba778b4c1510abef6d85ff493f07729",
-    "curveImplementationAddress": "0x6fB9A2f036c4375bAFd49a1599e5741824b865e0",
-    "curveUpgrade": "0xa51947616260061fc151caa6eb272874a3fe0b2d4b2f4999fe980f095a5dbf3d"
-  },
-  "teamVesting": {
-    "contract": "0x781a02c6E8E9AbB2aC71c1d8FE4B8434aD8903E5",
-    "beneficiary": "0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa",
-    "allocation": "200000000000000000000",
-    "cliffDurationSeconds": 15552000,
-    "linearDurationSeconds": 46656000,
-    "deployTx": "0x93d620d0af31fad3598de5e844c9fbe12c3d5db0bbe60fa8b853ef9193f6f942",
-    "fundTx": "0x55c8c6dcc994876353746da444ced29c3a1a6073ecf874909d6923bdc7f9ddf6"
-  },
-  "b20RoleTxs": {
-    "newCurveMintGrant": "0xe703c6e86aaace2fa1d0f1d99dbcc21f54c790b84d9978f533288d232dd14138",
-    "newCurveBurnGrant": "0x70e968f39f668668f5d9ec234955e9ec336023bc9cc0ef3a47edd7d8aa77564c",
-    "newForgeMintGrant": "0x8e9a52e7ceaadc9498a1e4d49b7459a50d640da0414b48af59cee5bb4f6019a6",
-    "newForgeBurnGrant": "0x9b78e5989ee8f994532f499ac15dddfe28bf3e252329b04ca6192d8749e0faa5",
-    "oldCurveMintRevoke": "0x6530006e4622567db04130da56bf57219c01e16db6ef9514936aba75c5ac3700",
-    "oldCurveBurnRevoke": "0xd9bdfd208c17be5bf3f96ef75ac2935e6cbdeec514df2d2f425d8c2d72678a27",
-    "oldForgeMintRevoke": "0x483854c8fdc8c00e4fb713fa60d16a8be632111062637c5fb74e66c74fa22751",
-    "oldForgeBurnRevoke": "0xe4968152a30b2cc8424e6d1f02af094795c39200329cff9602158e4fa9ebc3d1"
-  },
-  "v6CurveBuyCap": {
-    "date": "2026-06-26",
-    "summary": "Fair-launch per-wallet buy cap added to curve (admin-configurable, 0=unlimited). Storage appended -> in-place proxy upgrade. Set to 25 for launch.",
-    "newCurveImplementation": "0x99112AE783f7f3150088b96C1f1bBcd9685a6B29",
-    "curveProxy": "0xE9515020348f02cc2979163377d31629b4C77A6B",
-    "upgradeTx": "0xef4aab0f2b16a09c05feed7e2e55823ba828e5927401aa66d8cd555537d45ef6",
-    "buyTxTrackingProof": "0x3457b400e39f5fe128c3191ebdceeaa8cb1bc997d0acdf42c004e3a4dbfd0fce",
-    "maxBuyUnitsPerWallet": 25,
-    "verifiedOnchain": "buy(26) reverts WalletBuyCapExceeded(26,25); real buy(2) -> curveBoughtUnits=2; buy(24) more reverts cumulative 26>25",
-    "note": "Sybil-soft speed bump. Admin can raise/disable via setMaxBuyUnitsPerWallet after launch rush."
-  },
-  "v7NftRareTiers": {
-    "date": "2026-06-26",
-    "summary": "NFT art upgrade: Mythic now twinkles (animated sparkles); new Radiant chase tier (~0.1%) adds brighter edges + a holographic shine sweep. Added previewSVG(seed,tokenId) pure helper and a Radiant attribute. Storage unchanged -> in-place upgrade.",
-    "newNftImplementation": "0xf587292A76b7966cDc0ea4272eD8E7d0829259bA",
-    "nftProxy": "0x3848C9d288bef5083Ea6ca6C5262C7763559d427",
-    "upgradeTx": "0xe9f39a7ff6a9fc03c7739596fbb51438848b23c84536b11f08d6da138bd3746f",
-    "radiantOdds": "1 in 1000",
-    "verifiedOnchain": "previewSVG renders post-upgrade; token#3 tokenURI now includes Mythic/Radiant attributes"
-  },
-  "v5NftCutShapes": {
-    "date": "2026-06-26",
-    "summary": "NFT art upgrade: Cut trait now drives a distinct crystal silhouette (was metadata-only). Hex (default) unchanged byte-for-byte; Prism/Needle/Royal/Step/Shard get new shapes. Storage unchanged -> in-place proxy upgrade.",
-    "newNftImplementation": "0x8D7e725d4EB380349cBe4b4c91ACCB3AF5c76126",
-    "nftProxy": "0x3848C9d288bef5083Ea6ca6C5262C7763559d427",
-    "upgradeTx": "0x5d0771c29910a923c8fb5c231e577961a1482c8a5f23898f68fb6a3b07df70b2",
-    "verifiedOnchain": "token#6 (Needle) clusters at cols 7-8 (thin spire); token#3 (Hex) spreads cols 4-11 (diamond) - Cut now visually distinct"
-  },
-  "v4Curve8BandRedeploy": {
-    "date": "2026-06-26",
-    "summary": "Fresh 8-band curve proxy (storage array [5]->[8] required a new proxy). Forge re-pointed, B20 mint/burn moved to new curve, team sell lock set to 1000.",
-    "newCurveImplementation": "0x808E61beD4524e507998f4297400bA56b19fC050",
-    "newCurveProxy": "0xE9515020348f02cc2979163377d31629b4C77A6B",
-    "legacyCurveProxy": "0x5A0Ee112843DdA023b778c77cffb9904407188E0",
-    "bandCeilings": [1250, 2500, 3750, 5000, 6250, 7500, 8750, 9975],
-    "bandPricesEth": [0.0005, 0.00065, 0.00085, 0.0011, 0.0014, 0.0018, 0.0023, 0.003],
-    "teamSellUnlockUnits": 1000,
-    "verifiedOnchain": "quoteBuy(1)=0.0005, quoteBuy(1250)=0.625, quoteBuy(1251)=0.62565 (band-2 0.00065 at edge 1250); buy->forge->redeem E2E ok; team sell blocked TeamSellLocked(1,1000)",
-    "burnRoleGrantNewCurve": "0xc3112ef003f4ae9943469d2b73b80a86ea7c8974e4e1caf69bd8a64ad1b5cf55"
-  },
-  "v3UpgradeTxs": {
-    "date": "2026-06-26",
-    "summary": "Added curve team sell lock, removed forgeWithPermit from forge.",
-    "curveImplementationAddress": "0x10455EC9A64D20CcA736d2a92B67c6BE55e8624a",
-    "forgeImplementationAddress": "0x979215246711b24594276216790e4e9B2a378819",
-    "curveImplementationCreate": "0xcd9324b1c0cc93e061dd823eb0991c695c9d3dac27f8407106d29fced8157e19",
-    "curveUpgrade": "0xb3818d0e54de5d4b3531c05295fe64ad433577d472f1c3a977c42d0b197ae990",
-    "forgeImplementationCreate": "0xd9972785922397528d81cca09732b8af2835fae36a8e7693878f85f825747a3c",
-    "forgeUpgrade": "0xd808aac871e3e8ef5fec2179aa813f14d2397ee2dd5cf9a5e24ab06ce5ec4e9f",
-    "setTeamSellLock": "0xc97001813401ea7e54b80de962d60211e29d9a222fa30aa7ffd1df5f9927509b",
-    "teamSellUnlockUnitsTestnet": 10,
-    "note": "teamSellUnlockUnits set to 10 on testnet for demonstration; mainnet threshold is a launch-time decision."
-  },
-  "v3E2ETests": {
-    "date": "2026-06-26",
-    "teamSellLockedRevert": "TeamSellLocked(4,10) confirmed at outstanding=4 < unlock=10",
-    "teamSellUnlockedAfterThreshold": "0xd29f03ec994975dfac55ad9fa8f18a9e5bd86285d1ca7690742ebb76d74eb197",
-    "forgeWithPermitRemoved": "selector now reverts (function removed)",
-    "forgeStoragePreserved": "forge.curve() still returns curve proxy after upgrade",
-    "regressionSmoke": "buy->forge->redeemAndSell and buy->forge->redeem->sell both passed with lock temporarily disabled"
-  },
-  "teamMintTxs": {
-    "temporaryMintRoleGrant": "0x9bed1a279a834fc6206539ceb2d1c2f70cdc05744cfac71cde07c129f3f6e565",
-    "teamMint": "0x91c2e8603a863e48d707e4b9ac629278ab237795ba7ab5e6adf9e9c0459dd30b",
-    "temporaryMintRoleRevoke": "0xde87ef7c1bbff899b59d33b998690f1bd0fca8e2d2ac9182411b3fb7d6030848"
-  },
-  "smokeTestTxs": {
-    "buy": "0x69d50d7a75fe9843183224a29d8c672ba3245ae5c84dc536d7943f1135a2ab3c",
-    "approveForge": "0xd84499d39db790f12c123baa03454df6a24466b4fda3e9c4cc19a479aa457b10",
-    "forge": "0x41dd940a7b23a8dc8ba8081d0ccd8d499f44cbf0d3cca662d00dbad23260fe9b",
-    "redeem": "0xa6f04a61961e3de8835ac688c1f8e3c77ee7579155b4c13054733207dc3c690a",
-    "approveCurve": "0x183e582cfcbb004bbb7e68835ca0ddd29f9b2fdab252e386279617e50c454061",
-    "sell": "0xa0774b913962cd31e55c721815bf896351e9fe4b905824630cc8a4b30e6e4ad5"
-  },
-  "v2SmokeTestTxs": {
-    "buyWithMaxCost": "0x92d1cfa1eb1f83f901f41ff34a1d76dfc03aa5129ff6028acb9fb71b641da221",
-    "approveForge": "0x8e8c73ff7c563f472ad60599982986b3e8e2c86bfb557ae4ffb2858e60ff42fe",
-    "forge": "0xcb53f4060c920b2fc2b8dbc5ecc78caa184ab412849e9e37e277e72bc36359ff",
-    "redeemAndSell": "0x2eddd0c98837d3e955d7797a830f026d79db9d2374678db3d2505108b2fbabd7"
-  },
-  "multiSmokeTestTxs": {
-    "runbook": "script/sepolia-smoke.sh",
-    "flow1": {
-      "buyWithMaxCost": "0xb43d83f542533e8423ad74ba49fd94e5894d22c48a8381943d74e50baa9e8e34",
-      "approveForge": "0x768ad013ae94bba3be0d61ecf46443398ba1ed5c1288ee22fb00583032b0d248",
-      "forge": "0x2287937ea3da44677d3d20317cb1202fbd7468d1e8559b06d19325e5ff5f6b69",
-      "redeemAndSell": "0xdfb495405db52615ad681b3c21576bd1106ec057f26c67046ac1ffcb786a9fe8",
-      "tokenId": 3,
-      "minPayout": "1840000000000000"
-    },
-    "flow2": {
-      "buyWithMaxCost": "0xb1b6d725121cd6512ea9870573052f88f1e68dc21473eea04ed796cab371e41d",
-      "approveForge": "0x836dceaf24c81c2bd1ca9660cf55257801b4f69b3ca65f6d97c94f3a0aebc833",
-      "forge": "0xb6d6463dd62886396eaedef39d2c0b050499757e42258ac9a02f546963b2d028",
-      "redeem": "0x0e972a8068f1434a12f13f29eaf68e80d903ed6498b11a05bc9dab8ae59ce3ac",
-      "approveCurve": "0x6144f734c75092ec175f69ab5e6ce44548d33b8bbf1ee041c3239d6ec0e2d15f",
-      "sell": "0x6d8ca9ca8c3a8fe94342f35458072d21b37020a17c015e3af84a01e2ab3d2604",
-      "tokenIds": [4, 5],
-      "buyCost": "4000000000000000",
-      "minPayout": "1840000000000000"
-    }
-  },
-  "multiSmokeFinalState": {
-    "b20TotalSupply": "200000000000000000000",
-    "deployerB20Balance": "0",
-    "deployerNftBalance": "1",
-    "nftLiveSupply": "1",
-    "nftTotalMinted": "5",
-    "marketOutstandingUnits": "1",
-    "curveEthBalance": "1840000000000000"
-  },
-  "latestSmokeTestTxs": {
-    "runbook": "script/sepolia-smoke.sh",
-    "date": "2026-06-26",
-    "flow1": {
-      "buyWithMaxCost": "0x5ab4453d89606ae7a2f1bc39d4df8896f2e9fe8d75a5561f51584ad073930771",
-      "approveForge": "0xebfa3fd09e266f682cc3eb0ce42da70b57da254eef8e542c7d60b94050c3b7f9",
-      "forge": "0x36ad8bfff9dea7cfce044c6440aaae54b672b885321e37e77db3891b64c7c4bc",
-      "redeemAndSell": "0x52a6c6f581dbab6eac5237601c4581d9ec9520e640727cdf5cb5dcc57817b6c7",
-      "tokenId": 4,
-      "buyCost": "500000000000000",
-      "minPayout": "460000000000000"
-    },
-    "flow2": {
-      "buyWithMaxCost": "0xb1c559c87ad5605d59b2a935fa1da16f353e2da72d8a964231e6e8fd3b018e83",
-      "approveForge": "0x6a07e5615945df4c582145b9630d12390a7375529af460c08d0bf486d0f29b58",
-      "forge": "0x17f5f553d8e0bef798d6f996e12deaea81be9f3de736b20dd26d7a5b58663fb4",
-      "redeem": "0x0b3d600679b07e50ac8540e7d9e7fc34deabbb2945b2d0049637e4e5a3658ad2",
-      "approveCurve": "0x897db7433ce271934b2f08c928c2b5e78d9065b20e50ff14d373af5eb188e294",
-      "sell": "0xc741b5bf05a208bdc897125a71310bf9f5df48d7d2c6c60b3c6c7817cab79cb0",
-      "tokenIds": [5, 6],
-      "buyCost": "1000000000000000",
-      "minPayout": "460000000000000"
-    }
-  },
-  "latestSmokeFinalState": {
-    "b20TotalSupply": "25000000000000000000",
-    "deployerB20Balance": "25000000000000000000",
-    "deployerNftBalance": "2",
-    "deployerOwnedTokenIds": [3, 6],
-    "nftLiveSupply": "2",
-    "nftTotalMinted": "6",
-    "marketOutstandingUnits": "2",
-    "curveEthBalance": "940000000000000"
+  "deployedAt": "2026-06-30",
+  "model": "seed-based-crystals-no-team-allocation",
+  "codeStatus": "Fresh deployment from the current repository state. Latest trait rendering and defensive validation changes are live on this deployment.",
+  "b20Salt": "0xef4508b0601bcb5e218927b7654290386d83547889636f9231d98d9d8058fec4",
+  "addresses": {
+    "b20": "0xb200000000000000000000A4708E1f0d024AAf5c",
+    "curveProxy": "0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F",
+    "forgeProxy": "0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543",
+    "nftProxy": "0xE918e9114D0c6131a04a606740827d6885Aad026",
+    "curveImplementation": "0xd1B5558433f359168663B36685a04BFF534202Ce",
+    "forgeImplementation": "0x07b1cdab18e8ac0502c4fDF48120f62Cd60741d9",
+    "nftImplementation": "0x364715d3572cFDdf8E0EB080715F5c140D2d344d"
   },
   "frontend": {
-    "path": "frontend",
-    "chainId": 84532,
-    "stack": "Vite + React + TypeScript + wagmi + viem",
-    "tabs": ["Trade", "Forge", "Redeem", "Docs", "System"],
-    "publicEnvExample": "frontend/env.example",
-    "privateKeyExposure": false
+    "nftStartBlock": 43540154
   },
-  "smokeFinalState": {
-    "b20TotalSupply": "200000000000000000000",
-    "teamB20Balance": "0",
-    "teamVestingB20Balance": "200000000000000000000",
-    "deployerB20Balance": "0",
-    "deployerNftBalance": "0",
-    "nftLiveSupply": "0",
-    "nftTotalMinted": "2",
-    "marketOutstandingUnits": "0",
+  "economics": {
+    "supplyCap": "10000000000000000000000",
+    "publicUnits": 10000,
+    "teamAllocation": "none",
+    "perWalletBuyCap": "none",
+    "buyFeeBps": 800,
+    "sellPayoutBps": 9200,
+    "bandCeilings": [1250, 2500, 3750, 5000, 6250, 7500, 8750, 10000],
+    "bandPricesWei": [
+      "500000000000000",
+      "650000000000000",
+      "850000000000000",
+      "1100000000000000",
+      "1400000000000000",
+      "1800000000000000",
+      "2300000000000000",
+      "3000000000000000"
+    ]
+  },
+  "transactions": {
+    "createB20": "0x2d78cdaf2a693ebdb593e2ea97aeca96d1cc2624b56e838571680f0e9b61db9e",
+    "deployNftImplementation": "0x7bbaea45b6e0ba977e31cf0fef0a4190c4b53521d4cb50025cf3aa4549296368",
+    "deployNftProxy": "0x9ef4e8e7f047d53ebc5fcebcdb1ca0d6aa053f86c997e520ff00aa32a246a1be",
+    "deployForgeImplementation": "0x4d66c8ed7b924e40b4e6121c99a4c17eec2c6429f6a6f5d98a1b66db8eddf051",
+    "deployForgeProxy": "0x2ed805d6e2607f9f8054a86786109b6076798405a0bf49b4b0e9783f2cc9da1f",
+    "deployCurveImplementation": "0xe521f4c65e5d8be5fbebd475a8aa2daf8bf486fcee4f065fae31d17db85065ec",
+    "deployCurveProxy": "0xed78e84c62028b8f515fd5216b00163d7c15a19303b561599f025352a059df03",
+    "grantNftForgeRole": "0xedb0d1cb9a02b656aa33524e876884d700f240f77ea5dadbf59ce1f6caa7dbc7",
+    "initializeForgeV2": "0x8dab779daad0665801f9486b7c8e16f6358b9966d5fcdc3182a25446fed52890",
+    "grantCurveMint": "0xbe70206d823458ae96f050255f74429bff92a58e036290d7a8804ebfebb1b3b0",
+    "grantCurveBurn": "0x3ce12c22fe8b969fb8ccb880d101bc18a0dd3c84e48e78f21e8808a4e7ff656c",
+    "grantForgeMint": "0xb283c78dbbb5c212f93fe43283ed7d8b4bfe70b5c1834a868bbdc954b7987e71",
+    "grantForgeBurn": "0x308bd5d7e47355902ed1f7d428b76a525873c6a07078ad1b6294d31397a58f42",
+    "smokeBuyOne": "0x32dc4e5c0cb00509e7a76bd1c25db83989c324593ba11899f88d77e1f25aa58b",
+    "smokeApproveForgeOne": "0x5a055d008bb319de9f9b753c77faa29862103537782017571965b60d3470396a",
+    "smokeForgeOne": "0xb63a7bf2a28a3fad4431f1ce42f886ef0724a514a975fa9cb197e829e7eeee83",
+    "smokeRedeemAndSellOne": "0x7830eb0ab65c3bcd05ea294c2b38da99f78dff72060f77400215b31bad5a7353",
+    "smokeBuyTwo": "0x005f40b7f7ae2c6b46da9ee8aa198e2a0ae254a9c0025f3ccf97da508d6223e6",
+    "smokeApproveForgeTwo": "0xce4eb55fe56f366fa85d1214abba2e91035894585499c07c42f0d170f63a0c04",
+    "smokeForgeTwo": "0xe87778638d63eeebc20138c0eb6b7ca57e6289dcb3b6b713a93008f34277c02d",
+    "smokeRedeemOne": "0x9af44561c3fa28b6c0cf8192b6911cc0856ec34e70587f662f62a8d3cb606e68",
+    "smokeApproveCurveOne": "0x5d98627f2b140d390dc69038de2a5dbc565fa579b8a3d6af8d28086a32d2f8b5",
+    "smokeSellOne": "0xd1452922ea413f178b2b447ae66b2f9170dba3535bd68342006d1a9c5e869c19",
+    "smokeCleanupRedeemToken3": "0x95ae624a5b207ac35b2c65141ffa4f1e32f809ce3e012623f82d7505240adde4",
+    "smokeCleanupApproveCurve": "0x49e3a5f29159ddf1319f007bac4350195d42302c400a9222e990aa4b5c3e88f2",
+    "smokeCleanupSell": "0x496f0c23929ba3c9b08b8a11518793e1dfb1f777a0d8c7d9a48afb1fff34e2bc",
+    "metadata": [
+      "0x915ca5bdfbd334f7ad77a2983514dfd05e20fd88bd15c56f176b7544c9e452ce",
+      "0xf21158d9c38dc62860e3163ffc77227f2818a1c9c045b63cba2ef5aac3d0b3ea",
+      "0x6b7178dc035d948ef11fb742d6c47c5f3349e0a505a1e1b990cdd5fb48d3781a",
+      "0xe914b2b96c1f48726a3c174f330e9b08c662c4755d14629201365ef019a13079",
+      "0x18f8c49db4aee669a8180a74cfcfa0ff98091af66fc891678b66a57bb6ac155b",
+      "0x4a221958a98e55bde296eef9302f36c5ea944cd999cc1b63c2370b0620214c25",
+      "0xd9bcc1130bb466bc54fb90ded9ba92804fb02c2675b2a739b239dcde51aa45fb",
+      "0x90da32b32c61ab29caca74605b4f405017203d915367b952d2d8b8843e82b53f",
+      "0xd1d866d783515abbed3842f09b300ba461acc9a0c57b86435cb7cd0764ae792d",
+      "0x05fde8ac1978af37b77e3da9fba4073b7de6fdc9fe1445e48e73bcbdb4b5adcd",
+      "0x3f404b69e470734d68f6d4b4bd5d6889d75498b19de49651268c07e58d6fc7bf",
+      "0x57d9824a2645f1a9edf1bdb0dc8c376f9b01c268c1e668ffc4e55fb2287911ea",
+      "0x030155e07198d9df88093ad329787fa3fbf3d94ae07672fd2fccc66c8b3a27cb",
+      "0x240d919ab195ba97a6a36e2c366f82ae399a5dfcf7ebfe58b9b6aaba4c7f3e57",
+      "0x7d2c5b2bca2ec8c4e1521c5040f8624460da09a9787536bc0ecd5c568697be1f",
+      "0xd0961ac8b02a62f3451bc42a6f61c791f86868a84964b6a62ab7b6f0e299e4c0"
+    ],
+    "governance": [
+      "0x246f3a74bf1012dbc2e55f9e596ecbab7bd227d0144c182828b7ac0624f98e39",
+      "0x6d592189b4f20961afa4e2a885775ada7c4abbfa0b4ef1a4882f3a8e4461ec36",
+      "0xb8ad51a6793115b08c3c18cfbda35811e014140b510906db3989eb1f02c8ae7a",
+      "0x05e4e78c8bf25f41f433111896a521811b7e8a2a3a7bcf49ddf5b079df5cc5b6",
+      "0xebd25cb9c92640327adc31c666035865a9a21bb7d8d2b9d53d87f5b3eda856bb",
+      "0x851ab5eddeed201646ff44b023b23a933227ac718aeca55de22b3f462093703a",
+      "0x12e2689c9eb0d0b56938fadc90d8f22b0ec28ce0db2e209d489a59a2534766e7"
+    ]
+  },
+  "verification": {
+    "factoryIsB20": true,
+    "tokenName": "Beryl Bits",
+    "tokenSymbol": "BBITS",
+    "tokenTotalSupply": "0",
+    "supplyCap": "10000000000000000000000",
+    "curveOutstandingUnits": "0",
     "curveEthBalance": "0",
-    "forgeB20Balance": "0"
-  },
-  "svgSmokeCheck": {
-    "tokenId": 1,
-    "byteLength": 4080,
-    "rectCount": 56,
-    "hasTextFontEyesAntennaAura": false,
-    "hasCrispEdges": true,
-    "hasCenteredCrystalMarkers": true
-  },
-  "roleCheck": {
-    "newCurveMint": true,
-    "newCurveBurn": true,
-    "newForgeMint": true,
-    "newForgeBurn": true,
-    "oldCurveMint": false,
-    "oldCurveBurn": false,
-    "oldForgeMint": false,
-    "oldForgeBurn": false,
-    "deployerMint": false,
-    "deployerBurn": false
-  },
-  "latestMetadataTxs": {
-    "metadataRoleGrant": "0xfa895ec0b3a90fef5ff4416175728d5f1b0c1e97254a6a9b547e2ceb6e05b2ad",
-    "nftContract": "0x683a6f2b29b22ae89f3d6c94aa04547bbfe829258431d8ab06c2cb4d71e5da46",
-    "forgeContract": "0x4b682801401cde04cac2692d063c045233e39a93e0976222b6915c05b6de2261",
-    "curveContract": "0x2ce0cf70af25b983757ea64da8cca5170e67e0c2d11253f2686ffdb941b87d35",
-    "teamAllocation": "0x42d3ec0f9bb4a388a60c9ff6f0c28649db6d702646373e9eade4bce7a634bc2b"
+    "curveLiability": "0",
+    "curveExcessEth": "0",
+    "nftLiveSupply": "0",
+    "nftTotalMinted": "3",
+    "quoteBuyOneWei": "500000000000000",
+    "curveHasMintRole": true,
+    "curveHasBurnRole": true,
+    "forgeHasMintRole": true,
+    "forgeHasBurnRole": true,
+    "nftForgeRoleGranted": true,
+    "metadataTeamAllocation": "none",
+    "metadataNftContract": "0xe918e9114d0c6131a04a606740827d6885aad026",
+    "metadataForgeContract": "0xe99177822ae6b0d2d80a43f3deccfa9779d96543",
+    "metadataCurveContract": "0xb08285f34e831c0b0dc35955a2e741fe63f1ab7f",
+    "nftSupportsERC4906": false,
+    "note": "Smoke covered buy, forge, redeem, redeem-and-sell, and sell. Cleanup redeemed and sold the final smoke NFT, leaving supply, outstanding units, live NFT supply, and curve ETH at zero. Seed-based static NFT metadata does not advertise ERC-4906."
   }
 }

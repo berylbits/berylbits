@@ -16,9 +16,10 @@ contract ConfigureBerylBitsB20Metadata is Script {
         string memory nft = _addressString(vm.envAddress("NFT_PROXY_ADDRESS"));
         string memory forge = _addressString(vm.envAddress("FORGE_PROXY_ADDRESS"));
         string memory curve = _addressString(vm.envAddress("CURVE_PROXY_ADDRESS"));
-        string memory team = _addressString(vm.envAddress("TEAM_ADDRESS"));
 
         vm.startBroadcast();
+
+        token.grantRole(token.METADATA_ROLE(), msg.sender);
 
         token.updateContractURI(contractUri);
         token.updateExtraMetadata("project", "Beryl Bits");
@@ -30,9 +31,8 @@ contract ConfigureBerylBitsB20Metadata is Script {
         token.updateExtraMetadata("nft_contract", nft);
         token.updateExtraMetadata("forge_contract", forge);
         token.updateExtraMetadata("curve_contract", curve);
-        token.updateExtraMetadata("team_wallet", team);
-        token.updateExtraMetadata("team_allocation", "25");
-        token.updateExtraMetadata("team_sell_lock", "unlock_at_1000_public_units");
+        token.updateExtraMetadata("team_allocation", "none");
+        token.updateExtraMetadata("fees", "8_percent_buy_fee");
 
         token.grantRole(token.METADATA_ROLE(), multisig);
         token.grantRole(token.PAUSE_ROLE(), multisig);

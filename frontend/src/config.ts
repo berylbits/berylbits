@@ -16,11 +16,10 @@ export const explorer =
 
 export const contracts = {
   chainId,
-  b20: (import.meta.env.VITE_B20_TOKEN_ADDRESS ?? '0xB20000000000000000000069d62bC417C3c5ca7E') as Address,
-  curve: (import.meta.env.VITE_CURVE_ADDRESS ?? '0xE9515020348f02cc2979163377d31629b4C77A6B') as Address,
-  forge: (import.meta.env.VITE_FORGE_ADDRESS ?? '0x272d1CBdf4f8D7091A958Af28746990a921BBd68') as Address,
-  nft: (import.meta.env.VITE_NFT_ADDRESS ?? '0x3848C9d288bef5083Ea6ca6C5262C7763559d427') as Address,
-  teamAllocation: Number(import.meta.env.VITE_TEAM_ALLOCATION ?? 25),
+  b20: (import.meta.env.VITE_B20_TOKEN_ADDRESS ?? '0xb200000000000000000000A4708E1f0d024AAf5c') as Address,
+  curve: (import.meta.env.VITE_CURVE_ADDRESS ?? '0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F') as Address,
+  forge: (import.meta.env.VITE_FORGE_ADDRESS ?? '0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543') as Address,
+  nft: (import.meta.env.VITE_NFT_ADDRESS ?? '0xE918e9114D0c6131a04a606740827d6885Aad026') as Address,
   projectUri: import.meta.env.VITE_PROJECT_URI ?? 'https://berylbits.xyz',
-  nftStartBlock: BigInt(import.meta.env.VITE_NFT_START_BLOCK ?? 43360310),
+  nftStartBlock: BigInt(import.meta.env.VITE_NFT_START_BLOCK ?? 43540154),
 };

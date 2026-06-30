@@ -36,7 +36,10 @@ contract PreviewBerylBitsArt is Script {
             uint256 roll = uint256(keccak256(abi.encode(s, uint256(1)))) % 100;
             if (roll >= lo[cutIndex] && roll < hi[cutIndex]) {
                 // avoid accidental rare tiers for the "normal" samples
-                if (uint256(keccak256(abi.encode(s, "MYTHIC"))) % 100 != 0 && uint256(keccak256(abi.encode(s, "RADIANT"))) % 1000 != 0) {
+                if (
+                    uint256(keccak256(abi.encode(s, "MYTHIC"))) % 100 != 0
+                        && uint256(keccak256(abi.encode(s, "RADIANT"))) % 1000 != 0
+                ) {
                     return s;
                 }
             }

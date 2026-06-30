@@ -10,11 +10,7 @@ import {BerylBitsB20NFTUpgradeable} from "../src/BerylBitsB20NFTUpgradeable.sol"
 contract DeployBerylBitsUpgradeableSystem is Script {
     function run()
         external
-        returns (
-            BerylBitsB20CurveUpgradeable curve,
-            BerylBitsB20ForgeUpgradeable forge,
-            BerylBitsB20NFTUpgradeable nft
-        )
+        returns (BerylBitsB20CurveUpgradeable curve, BerylBitsB20ForgeUpgradeable forge, BerylBitsB20NFTUpgradeable nft)
     {
         address admin = vm.envAddress("ADMIN_ADDRESS");
         address treasury = vm.envAddress("TREASURY_ADDRESS");
@@ -23,8 +19,9 @@ contract DeployBerylBitsUpgradeableSystem is Script {
         vm.startBroadcast();
 
         BerylBitsB20NFTUpgradeable nftImplementation = new BerylBitsB20NFTUpgradeable();
-        ERC1967Proxy nftProxy =
-            new ERC1967Proxy(address(nftImplementation), abi.encodeCall(BerylBitsB20NFTUpgradeable.initialize, (admin)));
+        ERC1967Proxy nftProxy = new ERC1967Proxy(
+            address(nftImplementation), abi.encodeCall(BerylBitsB20NFTUpgradeable.initialize, (admin))
+        );
         nft = BerylBitsB20NFTUpgradeable(address(nftProxy));
 
         BerylBitsB20ForgeUpgradeable forgeImplementation = new BerylBitsB20ForgeUpgradeable();
@@ -53,6 +50,5 @@ contract DeployBerylBitsUpgradeableSystem is Script {
         console.log("Curve implementation", address(curveImplementation));
         console.log("Curve proxy", address(curve));
         console.log("Grant native B20 MINT_ROLE and BURN_ROLE to Curve and Forge after deploy.");
-        console.log("Mint 25 off-curve team tokens to TEAM_ADDRESS after deploy.");
     }
 }

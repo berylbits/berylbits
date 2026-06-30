@@ -13,7 +13,6 @@ import { explorer, contracts } from './config';
 import { curveAbi, erc20Abi, forgeAbi, nftAbi } from './abis';
 
 const unit = parseEther('1');
-const MAX_TRADE_UNITS = 25n;
 const modes = ['buy', 'forge', 'redeem', 'activity', 'docs', 'system'] as const;
 type Mode = (typeof modes)[number];
 type TradeSide = 'buy' | 'sell';
@@ -26,7 +25,7 @@ const curveBands = [
   { end: 6250, price: 0.0014 },
   { end: 7500, price: 0.0018 },
   { end: 8750, price: 0.0023 },
-  { end: 9975, price: 0.003 },
+  { end: 10000, price: 0.003 },
 ];
 
 function bandIndexForUnits(value: number) {
@@ -113,15 +112,12 @@ export function App() {
       { address: contracts.b20, abi: erc20Abi, functionName: 'totalSupply' },
       { address: contracts.nft, abi: nftAbi, functionName: 'liveSupply' },
       { address: contracts.nft, abi: nftAbi, functionName: 'totalMinted' },
-      { address: contracts.curve, abi: curveAbi, functionName: 'teamSellUnlockUnits' },
-      { address: contracts.curve, abi: curveAbi, functionName: 'maxBuyUnitsPerWallet' },
       ...(address
         ? [
             { address: contracts.b20, abi: erc20Abi, functionName: 'balanceOf', args: [address] },
             { address: contracts.b20, abi: erc20Abi, functionName: 'allowance', args: [address, contracts.forge] },
             { address: contracts.b20, abi: erc20Abi, functionName: 'allowance', args: [address, contracts.curve] },
             { address: contracts.nft, abi: nftAbi, functionName: 'balanceOf', args: [address] },
-            { address: contracts.curve, abi: curveAbi, functionName: 'curveBoughtUnits', args: [address] },
           ]
         : []),
     ] as any,
@@ -148,13 +144,10 @@ export function App() {
   const totalSupply = data?.[5]?.result as bigint | undefined;
   const liveSupply = data?.[6]?.result as bigint | undefined;
   const totalMinted = data?.[7]?.result as bigint | undefined;
-  const teamSellUnlockUnits = data?.[8]?.result as bigint | undefined;
-  const maxBuyPerWallet = data?.[9]?.result as bigint | undefined;
-  const b20Balance = data?.[10]?.result as bigint | undefined;
-  const forgeAllowance = data?.[11]?.result as bigint | undefined;
-  const curveAllowance = data?.[12]?.result as bigint | undefined;
-  const nftBalance = data?.[13]?.result as bigint | undefined;
-  const curveBought = data?.[14]?.result as bigint | undefined;
+  const b20Balance = data?.[8]?.result as bigint | undefined;
+  const forgeAllowance = data?.[9]?.result as bigint | undefined;
+  const curveAllowance = data?.[10]?.result as bigint | undefined;
+  const nftBalance = data?.[11]?.result as bigint | undefined;
   const effectiveForgeAllowance: bigint | undefined =
     forgeAllowanceOverride !== null && forgeAllowanceOverride > (forgeAllowance ?? 0n) ? forgeAllowanceOverride : forgeAllowance;
   const effectiveCurveAllowance: bigint | undefined =
@@ -178,19 +171,14 @@ export function App() {
   const tradeInputLabel = 'token units';
   const tradeInputValue = `${tradeUnits.toString()} tokens`;
   const currentOutstanding = Number(outstanding ?? 0n);
-  const publicCapNumber = Number(publicCap ?? 9975n);
+  const publicCapNumber = Number(publicCap ?? 10000n);
   const projectedOutstanding = Math.max(0, Math.min(publicCapNumber, tradeSide === 'buy' ? currentOutstanding + Number(tradeUnits) : currentOutstanding - Number(tradeUnits)));
   const currentBandIndex = bandIndexForUnits(currentOutstanding);
   const projectedBandIndex = bandIndexForUnits(projectedOutstanding);
   const crossesBand = tradeUnits > 0n && projectedBandIndex !== currentBandIndex;
-  // buy is limited by the wallet's remaining cap (cap - already bought), falling back to a flat 25
-  // when no on-chain cap is set; sell is limited by the wallet's actual token balance.
-  const walletBuyRemaining =
-    maxBuyPerWallet !== undefined && maxBuyPerWallet > 0n
-      ? (maxBuyPerWallet > (curveBought ?? 0n) ? maxBuyPerWallet - (curveBought ?? 0n) : 0n)
-      : MAX_TRADE_UNITS;
-  const sellMaxUnits = isConnected ? (b20Balance ?? 0n) / unit : MAX_TRADE_UNITS;
-  const tradeMaxUnits = tradeSide === 'buy' ? walletBuyRemaining : sellMaxUnits;
+  const publicBuyRemaining = publicCap !== undefined && outstanding !== undefined && publicCap > outstanding ? publicCap - outstanding : 0n;
+  const sellMaxUnits = isConnected ? (b20Balance ?? 0n) / unit : 0n;
+  const tradeMaxUnits = tradeSide === 'buy' ? publicBuyRemaining : sellMaxUnits;
   const overTradeLimit = tradeUnits > tradeMaxUnits;
   const protectionPercent = protectionValue.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
@@ -415,22 +403,10 @@ export function App() {
                   An immediate buy then sell returns less than you paid. You profit only if net curve demand later moves the price into a higher band.
                 </p>
               ) : null}
-              {tradeSide === 'buy' && maxBuyPerWallet !== undefined && maxBuyPerWallet > 0n ? (
-                <Readout
-                  label="wallet buy cap"
-                  value={`${(curveBought ?? 0n).toString()} / ${maxBuyPerWallet.toString()} bought${
-                    isConnected ? ` · ${(maxBuyPerWallet - (curveBought ?? 0n)).toString()} left` : ''
-                  }`}
-                />
-              ) : null}
               {overTradeLimit ? (
                 <div className="notice" role="alert">
                   {tradeSide === 'buy'
-                    ? `you can buy at most ${tradeMaxUnits.toString()} more token${tradeMaxUnits === 1n ? '' : 's'}${
-                        maxBuyPerWallet !== undefined && maxBuyPerWallet > 0n
-                          ? ` (${(curveBought ?? 0n).toString()}/${maxBuyPerWallet.toString()} used)`
-                          : ''
-                      }.`
+                    ? `only ${tradeMaxUnits.toString()} public token${tradeMaxUnits === 1n ? '' : 's'} remain on the curve.`
                     : `you only hold ${tradeMaxUnits.toString()} token${tradeMaxUnits === 1n ? '' : 's'} to sell.`}
                 </div>
               ) : null}
@@ -453,7 +429,7 @@ export function App() {
                 </div>
               </div>
               <button className="button primary full" disabled={busy || tradeUnits === 0n || overTradeLimit || activeTradeQuote === undefined} onClick={trade}>
-                {overTradeLimit ? (tradeSide === 'buy' ? 'over buy limit' : 'over balance') : tradeButtonText}
+                {overTradeLimit ? (tradeSide === 'buy' ? 'over public cap' : 'over balance') : tradeButtonText}
               </button>
               <CurveGraph outstanding={outstanding} publicCap={publicCap} quoteBuy={quoteBuy} quoteSell={quoteSell} tradeUnits={tradeUnits} tradeSide={tradeSide} />
             </div>
@@ -489,23 +465,10 @@ export function App() {
 
           {mode === 'system' && (
             <div className="system-grid">
-              <Readout label="outstanding" value={`${outstanding?.toString() ?? '...'}/${publicCap?.toString() ?? '9975'}`} />
+              <Readout label="outstanding" value={`${outstanding?.toString() ?? '...'}/${publicCap?.toString() ?? '10000'}`} />
               <Readout label="token supply" value={eth(totalSupply)} />
               <Readout label="live nfts" value={liveSupply?.toString() ?? '...'} />
               <Readout label="total minted" value={totalMinted?.toString() ?? '...'} />
-              <Readout label="team allocation" value={`${contracts.teamAllocation} tokens`} />
-              <Readout
-                label="team sell lock"
-                value={
-                  teamSellUnlockUnits === undefined
-                    ? '...'
-                    : teamSellUnlockUnits === 0n
-                      ? 'disabled'
-                      : (outstanding ?? 0n) >= teamSellUnlockUnits
-                        ? `unlocked (≥ ${teamSellUnlockUnits.toString()} units)`
-                        : `locked until ${teamSellUnlockUnits.toString()} units`
-                }
-              />
               <AddressRow label="Base B20 asset contract" address={contracts.b20} />
               <AddressRow label="curve" address={contracts.curve} />
               <AddressRow label="forge" address={contracts.forge} />
@@ -708,10 +671,6 @@ function DocsPanel() {
         <h3>fees and risk</h3>
         <p>Buy trades send 8% to treasury. Sell payout is 92% of the active band price, so an immediate buy/sell round trip has about a 16% spread before gas. Forge and redeem have no protocol fee. There is no guaranteed ETH floor for NFTs.</p>
       </section>
-      <section>
-        <h3>team allocation and sell lock</h3>
-        <p>The team holds a small fixed allocation of direct-minted tokens. To keep this transparent, the curve enforces an on-chain team sell lock: the team wallet cannot pull ETH out of the curve until public demand reaches a published threshold, so ETH backing exists before any team exit. The current lock status is shown in the System tab.</p>
-      </section>
     </div>
   );
 }
@@ -720,7 +679,7 @@ function CurveGraph(props: { outstanding?: bigint; publicCap?: bigint; quoteBuy?
   const svgRef = useRef<SVGSVGElement>(null);
   const [hoverUnits, setHoverUnits] = useState<number | null>(null);
 
-  const maxUnits = Number(props.publicCap ?? 9975n);
+  const maxUnits = Number(props.publicCap ?? 10000n);
   const current = Number(props.outstanding ?? 0n);
   const tradeDelta = Number(props.tradeUnits);
   const projected = Math.max(0, Math.min(maxUnits, props.tradeSide === 'buy' ? current + tradeDelta : current - tradeDelta));
