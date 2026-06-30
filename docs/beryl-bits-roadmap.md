@@ -33,14 +33,22 @@ Verified:
 
 ## Remaining Before Mainnet
 
-1. Confirm final admin/treasury/Safe/timelock addresses.
-2. Confirm Base mainnet B20 activation availability.
+1. Wait for Base mainnet `base.b20_asset` activation to return `true`.
+2. Finalize the mainnet `B20_SALT` on deploy day.
 3. Run one final Base Sepolia smoke after any frontend UI polish.
 4. Deploy fresh mainnet B20 + proxies.
 5. Verify onchain reads and update production frontend env.
+
+## Mainnet Preparation Decisions
+
+- Sepolia is the active reference deployment.
+- Mainnet will use a fresh B20 plus fresh curve, forge, and NFT proxies.
+- Initial mainnet admin, treasury, multisig, and timelock roles are locked to the deployer address: `0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa`.
+- Frontend production env keeps zero contract placeholders until the fresh mainnet deploy is verified.
+- The only deploy blocker is Base mainnet B20 asset activation.
 
 ## Known Non-Blockers
 
 - Foundry emits lint notes for naming style, modifier size suggestions, NFT string hashing, and the preview script's `vm.writeFile`; builds/tests pass.
 - Frontend production build emits third-party Rollup PURE annotation and large chunk warnings from wallet packages.
-- Current testnet roles are deployer-held by user decision; mainnet should use the chosen operational custody.
+- Current testnet roles are deployer-held by user decision; the initial mainnet custody decision is also deployer-held.
