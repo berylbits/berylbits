@@ -1,19 +1,28 @@
 # Beryl Bits
 
-Base-native crystal primitive built on B20. Buy on the bonding curve, forge fully onchain pixel beryl NFTs, redeem back 1:1. No floor promises.
+Base-native B20 primitive with a 1:1 NFT representation layer. Buy BBITS on the bonding curve, convert whole B20 units into fully onchain pixel beryl NFTs, and redeem back to the B20 unit. No floor promises.
 
-Beryl Bits uses one shared economic unit in two forms: the native Base B20 fungible token and an ERC-721 crystal NFT. `1 token` can be burned to forge `1 NFT`; `1 NFT` can be burned to restore `1 token`. Liquidity comes from a protocol-owned stepped bonding curve.
+Beryl Bits uses one shared economic unit in two forms: the native Base B20 fungible token and an ERC-721 crystal NFT. The B20 token is the primitive; the NFT is a temporary representation of one whole unit. `1 token` can be burned to forge `1 NFT`; `1 NFT` can be burned to restore `1 token`. Liquidity comes from a protocol-owned stepped bonding curve.
 
 ## Current Base Sepolia
 
-These are the active testnet addresses for the fresh deployment from the current repository state.
+These are the live testnet addresses for the current immutable, commit-reveal production code, deployed 2026-07-07. The prior proxy deployment's Curve/Forge had their B20 `MINT_ROLE`/`BURN_ROLE` revoked the same day and can no longer mint or burn BBITS.
 
 | Contract | Address |
 |---|---|
-| B20 token | `0xb200000000000000000000A4708E1f0d024AAf5c` |
-| Curve proxy | `0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F` |
-| Forge proxy | `0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543` |
-| NFT proxy | `0xE918e9114D0c6131a04a606740827d6885Aad026` |
+| B20 token | `0xb20000000000000000000014d25dae62e6f28275` |
+| Curve | `0xeAE661d54108AC46C9B42d1E6e4ec18Bb55cA566` |
+| Forge | `0x2e1AA50aEC1c026f7Fc2828063356eB2916DE0b8` |
+| NFT | `0x097DCEb9D1b2E3889dbA0305F33f73015E59e60c` |
+
+## Current Code Status
+
+Deployed and smoke-tested on Base Sepolia (`buy -> commitForge -> reveal -> redeemAndSell` and `buy -> commitForge -> reveal -> redeem -> sell`, both cycles closed with zero open commitments). Local verification for the immutable core:
+
+- `forge test`: `35/35` passing.
+- `forge build --sizes`: passing.
+- `BerylBitsB20NFT` runtime: `18,429 B`, below EIP-170.
+- `frontend npm run build`: passing.
 
 ## How It Works
 
@@ -22,9 +31,9 @@ ETH -> buy -> Beryl Bits token -> forge -> Crystal NFT
 ETH <- sell <- Beryl Bits token <- redeem <- Crystal NFT
 ```
 
-- Buy and sell tokens against the curve.
-- Forge burns `1 token` and mints `1 NFT`.
-- Redeem burns `1 NFT` and mints `1 token`.
+- Buy and sell primitive B20 units against the curve.
+- Forge converts `1 token` into `1 NFT` through a two-step commit/reveal so the trait seed can't be sniped: `commitForge` escrows the token, `reveal` (any later block, up to 256 blocks) mints using a seed bound to the commit block's hash.
+- Redeem converts `1 NFT` back into `1 token`.
 - `redeemAndSell` wraps `NFT -> token -> ETH`.
 - NFTs have no guaranteed ETH floor.
 
@@ -51,18 +60,20 @@ ETH <- sell <- Beryl Bits token <- redeem <- Crystal NFT
 | `7,501-8,750` | `0.0023 ETH` |
 | `8,751-10,000` | `0.003 ETH` |
 
-Price moves with net curve demand. Forge and redeem do not move the curve; they only change whether an outstanding unit is represented as a token or NFT.
+Price moves with net curve demand for the primitive unit. Forge and redeem do not move the curve; they only change whether an outstanding unit is represented as fungible B20 balance or as a live NFT.
 
 ## Architecture
 
 | Contract | Responsibility |
 |---|---|
-| `BerylBitsB20CurveUpgradeable` | Curve buy/sell, 8% buy fee, 92% sell payout, bounded rescue |
-| `BerylBitsB20ForgeUpgradeable` | `1:1` token/NFT forge, redeem, `redeemAndSell` |
-| `BerylBitsB20NFTUpgradeable` | Sequential ERC-721 with onchain JSON and seed-derived pixel crystal SVG |
-| Native B20 token | Fungible unit; mint/burn roles granted to curve and forge |
+| `BerylBitsB20Curve` | Immutable curve buy/sell, fixed 8% buy fee, fixed 92% sell payout, treasury-only trading pause and bounded rescue |
+| `BerylBitsB20Forge` | Immutable `1:1` representation bridge with commit/reveal forging, primitive invariant readouts, `redeemAndSell` |
+| `BerylBitsB20NFT` | Immutable sequential ERC-721 representation with one-time Forge binding, onchain JSON, and seed-derived pixel crystal SVG |
+| Native B20 token | Primitive fungible unit; mint/burn roles granted to curve and forge |
 
-The active production path is native B20 plus three UUPS proxies. Legacy non-upgradeable contracts, old upgrade scripts, team vesting, direct team mint, team sell lock, and per-wallet buy cap code have been removed.
+Curve and forge use native B20 `mintWithMemo` / `burnWithMemo` calls so lifecycle events can be indexed by reason: buy, sell, forge, redeem, and redeem-and-sell.
+
+The active production path is native B20 plus three normal immutable app contracts. There are no app upgrade roles, app admin roles, or proxy initializers. Treasury only receives fees, can pause Curve buy/sell, and can rescue non-B20 tokens or ETH above `curveLiability()`. Native B20 admin remains deployer-held and is documented as residual trust outside the immutable app core.
 
 ## Trait System
 
@@ -94,13 +105,14 @@ npm run build
 
 Use Base Foundry for native B20 precompile calls.
 
-1. `CreateBerylBitsB20Token` with supply cap `10,000`.
-2. `DeployBerylBitsUpgradeableSystem` for fresh curve, forge, and NFT proxies.
+1. `CreateBerylBitsB20Token` with supply cap `10,000` (skip if reusing an existing B20 asset — the token interface did not change).
+2. `DeployBerylBitsSystem` for fresh immutable curve, NFT, and forge contracts.
 3. `GrantBerylBitsB20Roles` for B20 `MINT_ROLE` and `BURN_ROLE` on curve and forge.
-4. `ConfigureBerylBitsB20Metadata` for contract addresses and `team_allocation=none`.
-5. Smoke test `buy -> forge -> redeem/sell`.
+4. If retiring a prior Curve/Forge on the same B20 token, revoke their `MINT_ROLE`/`BURN_ROLE` once the new roles are confirmed — otherwise both systems can mint/burn the same supply.
+5. `ConfigureBerylBitsB20Metadata` for contract addresses and `team_allocation=none`.
+6. Smoke test `buy -> commitForge -> reveal -> redeem/sell`.
 
-Deployment details live in [`deployments/base-sepolia.json`](deployments/base-sepolia.json). Product, architecture, and runbook docs live in [`docs/`](docs/).
+The current Sepolia deployment record lives in [`deployments/base-sepolia.json`](deployments/base-sepolia.json) and reflects the current immutable, commit-reveal code; the prior proxy deployment is kept there under `legacyProxyDeployment` for history. Product, architecture, and runbook docs live in [`docs/`](docs/).
 
 ## License
 

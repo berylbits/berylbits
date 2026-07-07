@@ -2,15 +2,15 @@
 pragma solidity ^0.8.30;
 
 import {Script} from "forge-std/Script.sol";
-import {BerylBitsB20NFTUpgradeable} from "../src/BerylBitsB20NFTUpgradeable.sol";
+import {BerylBitsB20NFT} from "../src/BerylBitsB20NFT.sol";
 
 /// @notice Renders sample crystals (varied cuts + Mythic + Radiant) to ./previews
 /// using the pure previewSVG helper. Run, do not broadcast.
 contract PreviewBerylBitsArt is Script {
-    BerylBitsB20NFTUpgradeable internal nft;
+    BerylBitsB20NFT internal nft;
 
     function run() external {
-        nft = new BerylBitsB20NFTUpgradeable();
+        nft = new BerylBitsB20NFT();
 
         _write("01_hex.svg", _seedForCut(0), 700, "Hex / Standard");
         _write("02_shard.svg", _seedForCut(2), 701, "Shard / Standard");

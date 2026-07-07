@@ -1,21 +1,20 @@
 {
   "network": "base-sepolia",
   "chainId": 84532,
-  "deployedAt": "2026-06-30",
-  "model": "seed-based-crystals-no-team-allocation",
-  "codeStatus": "Fresh deployment from the current repository state. Latest trait rendering and defensive validation changes are live on this deployment.",
-  "b20Salt": "0xef4508b0601bcb5e218927b7654290386d83547889636f9231d98d9d8058fec4",
+  "deployedAt": "2026-07-07",
+  "model": "immutable-commit-reveal-forge-fresh-b20",
+  "codeStatus": "Current repository production path. Fully fresh deployment: a brand new native B20 asset plus freshly deployed, non-upgradeable Curve/Forge/NFT with no app admin/governance roles. NFT's Founder Bit tier no longer renders a gold border overlay (metadata attribute unchanged, visual only). Forge uses two-step commit/reveal so trait seeds are bound to a block hash unknown at commit time.",
   "addresses": {
-    "b20": "0xb200000000000000000000A4708E1f0d024AAf5c",
-    "curveProxy": "0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F",
-    "forgeProxy": "0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543",
-    "nftProxy": "0xE918e9114D0c6131a04a606740827d6885Aad026",
-    "curveImplementation": "0xd1B5558433f359168663B36685a04BFF534202Ce",
-    "forgeImplementation": "0x07b1cdab18e8ac0502c4fDF48120f62Cd60741d9",
-    "nftImplementation": "0x364715d3572cFDdf8E0EB080715F5c140D2d344d"
+    "b20": "0xb20000000000000000000014d25dae62e6f28275",
+    "curve": "0xeAE661d54108AC46C9B42d1E6e4ec18Bb55cA566",
+    "forge": "0x2e1AA50aEC1c026f7Fc2828063356eB2916DE0b8",
+    "nft": "0x097DCEb9D1b2E3889dbA0305F33f73015E59e60c"
   },
   "frontend": {
-    "nftStartBlock": 43540154
+    "nftStartBlock": 43831689
+  },
+  "roles": {
+    "note": "This B20 asset was created fresh for this deployment (B20_SALT regenerated) — no prior Curve/Forge ever held roles on it. MINT_ROLE/BURN_ROLE were granted only to this Curve/Forge pair."
   },
   "economics": {
     "supplyCap": "10000000000000000000000",
@@ -37,83 +36,62 @@
     ]
   },
   "transactions": {
-    "createB20": "0x2d78cdaf2a693ebdb593e2ea97aeca96d1cc2624b56e838571680f0e9b61db9e",
-    "deployNftImplementation": "0x7bbaea45b6e0ba977e31cf0fef0a4190c4b53521d4cb50025cf3aa4549296368",
-    "deployNftProxy": "0x9ef4e8e7f047d53ebc5fcebcdb1ca0d6aa053f86c997e520ff00aa32a246a1be",
-    "deployForgeImplementation": "0x4d66c8ed7b924e40b4e6121c99a4c17eec2c6429f6a6f5d98a1b66db8eddf051",
-    "deployForgeProxy": "0x2ed805d6e2607f9f8054a86786109b6076798405a0bf49b4b0e9783f2cc9da1f",
-    "deployCurveImplementation": "0xe521f4c65e5d8be5fbebd475a8aa2daf8bf486fcee4f065fae31d17db85065ec",
-    "deployCurveProxy": "0xed78e84c62028b8f515fd5216b00163d7c15a19303b561599f025352a059df03",
-    "grantNftForgeRole": "0xedb0d1cb9a02b656aa33524e876884d700f240f77ea5dadbf59ce1f6caa7dbc7",
-    "initializeForgeV2": "0x8dab779daad0665801f9486b7c8e16f6358b9966d5fcdc3182a25446fed52890",
-    "grantCurveMint": "0xbe70206d823458ae96f050255f74429bff92a58e036290d7a8804ebfebb1b3b0",
-    "grantCurveBurn": "0x3ce12c22fe8b969fb8ccb880d101bc18a0dd3c84e48e78f21e8808a4e7ff656c",
-    "grantForgeMint": "0xb283c78dbbb5c212f93fe43283ed7d8b4bfe70b5c1834a868bbdc954b7987e71",
-    "grantForgeBurn": "0x308bd5d7e47355902ed1f7d428b76a525873c6a07078ad1b6294d31397a58f42",
-    "smokeBuyOne": "0x32dc4e5c0cb00509e7a76bd1c25db83989c324593ba11899f88d77e1f25aa58b",
-    "smokeApproveForgeOne": "0x5a055d008bb319de9f9b753c77faa29862103537782017571965b60d3470396a",
-    "smokeForgeOne": "0xb63a7bf2a28a3fad4431f1ce42f886ef0724a514a975fa9cb197e829e7eeee83",
-    "smokeRedeemAndSellOne": "0x7830eb0ab65c3bcd05ea294c2b38da99f78dff72060f77400215b31bad5a7353",
-    "smokeBuyTwo": "0x005f40b7f7ae2c6b46da9ee8aa198e2a0ae254a9c0025f3ccf97da508d6223e6",
-    "smokeApproveForgeTwo": "0xce4eb55fe56f366fa85d1214abba2e91035894585499c07c42f0d170f63a0c04",
-    "smokeForgeTwo": "0xe87778638d63eeebc20138c0eb6b7ca57e6289dcb3b6b713a93008f34277c02d",
-    "smokeRedeemOne": "0x9af44561c3fa28b6c0cf8192b6911cc0856ec34e70587f662f62a8d3cb606e68",
-    "smokeApproveCurveOne": "0x5d98627f2b140d390dc69038de2a5dbc565fa579b8a3d6af8d28086a32d2f8b5",
-    "smokeSellOne": "0xd1452922ea413f178b2b447ae66b2f9170dba3535bd68342006d1a9c5e869c19",
-    "smokeCleanupRedeemToken3": "0x95ae624a5b207ac35b2c65141ffa4f1e32f809ce3e012623f82d7505240adde4",
-    "smokeCleanupApproveCurve": "0x49e3a5f29159ddf1319f007bac4350195d42302c400a9222e990aa4b5c3e88f2",
-    "smokeCleanupSell": "0x496f0c23929ba3c9b08b8a11518793e1dfb1f777a0d8c7d9a48afb1fff34e2bc",
-    "metadata": [
-      "0x915ca5bdfbd334f7ad77a2983514dfd05e20fd88bd15c56f176b7544c9e452ce",
-      "0xf21158d9c38dc62860e3163ffc77227f2818a1c9c045b63cba2ef5aac3d0b3ea",
-      "0x6b7178dc035d948ef11fb742d6c47c5f3349e0a505a1e1b990cdd5fb48d3781a",
-      "0xe914b2b96c1f48726a3c174f330e9b08c662c4755d14629201365ef019a13079",
-      "0x18f8c49db4aee669a8180a74cfcfa0ff98091af66fc891678b66a57bb6ac155b",
-      "0x4a221958a98e55bde296eef9302f36c5ea944cd999cc1b63c2370b0620214c25",
-      "0xd9bcc1130bb466bc54fb90ded9ba92804fb02c2675b2a739b239dcde51aa45fb",
-      "0x90da32b32c61ab29caca74605b4f405017203d915367b952d2d8b8843e82b53f",
-      "0xd1d866d783515abbed3842f09b300ba461acc9a0c57b86435cb7cd0764ae792d",
-      "0x05fde8ac1978af37b77e3da9fba4073b7de6fdc9fe1445e48e73bcbdb4b5adcd",
-      "0x3f404b69e470734d68f6d4b4bd5d6889d75498b19de49651268c07e58d6fc7bf",
-      "0x57d9824a2645f1a9edf1bdb0dc8c376f9b01c268c1e668ffc4e55fb2287911ea",
-      "0x030155e07198d9df88093ad329787fa3fbf3d94ae07672fd2fccc66c8b3a27cb",
-      "0x240d919ab195ba97a6a36e2c366f82ae399a5dfcf7ebfe58b9b6aaba4c7f3e57",
-      "0x7d2c5b2bca2ec8c4e1521c5040f8624460da09a9787536bc0ecd5c568697be1f",
-      "0xd0961ac8b02a62f3451bc42a6f61c791f86868a84964b6a62ab7b6f0e299e4c0"
-    ],
-    "governance": [
-      "0x246f3a74bf1012dbc2e55f9e596ecbab7bd227d0144c182828b7ac0624f98e39",
-      "0x6d592189b4f20961afa4e2a885775ada7c4abbfa0b4ef1a4882f3a8e4461ec36",
-      "0xb8ad51a6793115b08c3c18cfbda35811e014140b510906db3989eb1f02c8ae7a",
-      "0x05e4e78c8bf25f41f433111896a521811b7e8a2a3a7bcf49ddf5b079df5cc5b6",
-      "0xebd25cb9c92640327adc31c666035865a9a21bb7d8d2b9d53d87f5b3eda856bb",
-      "0x851ab5eddeed201646ff44b023b23a933227ac718aeca55de22b3f462093703a",
-      "0x12e2689c9eb0d0b56938fadc90d8f22b0ec28ce0db2e209d489a59a2534766e7"
-    ]
+    "createB20Token": "fresh native B20 asset created via CreateBerylBitsB20Token with a regenerated B20_SALT",
+    "deploySystem": "curve/forge/nft deployed in a single DeployBerylBitsSystem broadcast at block 0x29cd189 (43831689)",
+    "grantCurveMint": "granted via GrantBerylBitsB20Roles",
+    "grantCurveBurn": "granted via GrantBerylBitsB20Roles",
+    "grantForgeMint": "granted via GrantBerylBitsB20Roles",
+    "grantForgeBurn": "granted via GrantBerylBitsB20Roles",
+    "smokeFlow1Buy": "0x46c61ea62b38d98c6ea4cda766210bd5cc1958c4b9875649aaead8ed26264396",
+    "smokeFlow1ApproveForge": "0x2b21b8b3ed6b05f6b70f3bf06b38b9b5bfe2bc643a85c196c38f8f05f386d415",
+    "smokeFlow1Commit": "0x5d715db6cf603adc01d569ababaf553d3d7d39220c1dd245b75a8340073b4c63",
+    "smokeFlow1Reveal": "0x44dab14d7bd2f7df65fac201f4eb3a9051ab8037580aa3b63f22c5efa1e6ea7b",
+    "smokeFlow1RedeemAndSell": "0x2e7c244b25b4c0d3ce13f3fa7a60d7cf347595023cfacb0aa07d2c899a7dc5d2",
+    "smokeFlow2Buy": "0x8fc12a5bae716d4619ea13ec1dac70ff9cbe2b96f7a2d3f60685b4eef8a55017",
+    "smokeFlow2ApproveForge": "0x0d92867d69c280250dc327c231d9b0fafa993c34d6d0522965fcf0b974715822",
+    "smokeFlow2Commit": "0x5593afc7884e5e60cfcb763bf02a037805e439e908472dea4610bdccdc482a5e",
+    "smokeFlow2Reveal": "0x358296e91e7d0b14970d4fc8a34c5ef301523684c4115d50d5db50de77587547",
+    "smokeFlow2Redeem": "0x501680127e0c258735ed865462f8d300d05854f101c762c2a7b3ef23e31dbfdc",
+    "smokeFlow2ApproveCurve": "0x5aa471990cf275c326fe7d70f41e7a39e2d31f417a861aedf9454e3063cbf1d4",
+    "smokeFlow2Sell": "0x7436ea7eaddc259a5fe1373e8d122971deb1ddb77aa160577bd79de2af14790a"
   },
   "verification": {
-    "factoryIsB20": true,
-    "tokenName": "Beryl Bits",
-    "tokenSymbol": "BBITS",
-    "tokenTotalSupply": "0",
-    "supplyCap": "10000000000000000000000",
-    "curveOutstandingUnits": "0",
-    "curveEthBalance": "0",
-    "curveLiability": "0",
-    "curveExcessEth": "0",
-    "nftLiveSupply": "0",
-    "nftTotalMinted": "3",
-    "quoteBuyOneWei": "500000000000000",
-    "curveHasMintRole": true,
-    "curveHasBurnRole": true,
-    "forgeHasMintRole": true,
-    "forgeHasBurnRole": true,
-    "nftForgeRoleGranted": true,
-    "metadataTeamAllocation": "none",
-    "metadataNftContract": "0xe918e9114d0c6131a04a606740827d6885aad026",
-    "metadataForgeContract": "0xe99177822ae6b0d2d80a43f3deccfa9779d96543",
-    "metadataCurveContract": "0xb08285f34e831c0b0dc35955a2e741fe63f1ab7f",
-    "nftSupportsERC4906": false,
-    "note": "Smoke covered buy, forge, redeem, redeem-and-sell, and sell. Cleanup redeemed and sold the final smoke NFT, leaving supply, outstanding units, live NFT supply, and curve ETH at zero. Seed-based static NFT metadata does not advertise ERC-4906."
+    "b20ReadinessScript": "passed (activation.base.b20_asset=true, factory.isB20=true, curve/forge MINT_ROLE+BURN_ROLE=true)",
+    "tokenTotalSupplyWei": "3000000000000000000",
+    "tokenTotalSupplyNote": "Fresh B20 token, only this session's smoke-test activity contributes to supply. No historical carryover from any prior deployment.",
+    "nftForgeBinding": "0x2e1AA50aEC1c026f7Fc2828063356eB2916DE0b8",
+    "tradingPaused": false,
+    "commitRevealFlow": "Both smoke flows completed commitForge -> reveal -> (redeemAndSell | redeem+sell) successfully with a real blockhash-bound seed on live Sepolia.",
+    "note": "Smoke covered buy, commitForge, reveal, redeemAndSell, redeem, and sell across two independent commit/reveal cycles. No commitments were left open (forgeTotalCommittedUnits=0)."
+  },
+  "priorDeployments": {
+    "note": "This repository went through several Sepolia deployments during hardening. Each superseded set's Curve/Forge no longer has MINT_ROLE/BURN_ROLE on the B20 token it was paired with (verified revoked where applicable), except the third-generation set below, which was deployed but never granted roles and was abandoned in favor of this fresh-B20 deployment — it is inert.",
+    "legacyProxyDeployment": {
+      "deployedAt": "2026-06-30",
+      "codeStatus": "Retired. UUPS proxy contracts kept for history only; B20 MINT_ROLE/BURN_ROLE revoked 2026-07-07.",
+      "addresses": {
+        "curveProxy": "0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F",
+        "forgeProxy": "0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543",
+        "nftProxy": "0xE918e9114D0c6131a04a606740827d6885Aad026"
+      }
+    },
+    "immutableGen2": {
+      "deployedAt": "2026-07-07",
+      "codeStatus": "Retired (superseded by fresh-B20 deployment). B20 MINT_ROLE/BURN_ROLE was granted on the old shared B20 token (0xb200...5c); not revoked (out of scope once the active system moved to a new B20 token entirely).",
+      "addresses": {
+        "curve": "0xaC3795f8fB0d20e9eb86E78d6ECeA345E5A16f0C",
+        "forge": "0x74B44F7e068CfE4d81b1084cD4320550Eb39e2e6",
+        "nft": "0x953c4E72F7d941c62002c8b8A6982260Ea2c746c"
+      }
+    },
+    "immutableGen3Inert": {
+      "deployedAt": "2026-07-07",
+      "codeStatus": "Deployed with the Founder-Bit-frame-removed NFT but never granted B20 roles before the plan changed to a full fresh-B20 redeploy. Inert — cannot mint or burn.",
+      "addresses": {
+        "curve": "0x39709878FAc02Eab6C76c8D672D0869C67453666",
+        "forge": "0x7D0898ce642bD0e3E7991af7FBe53359f5773301",
+        "nft": "0x87c7213b1cf309253E711009BC1C9aEd2887A8c9"
+      }
+    }
   }
 }

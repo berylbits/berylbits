@@ -2,14 +2,16 @@
 
 ## Summary
 
-Beryl Bits is a Base-native B20 token/NFT conversion primitive. One economic unit can live as either `1 BBITS` fungible token or `1` crystal NFT. Users can freely move between forms at a strict `1:1` ratio.
+Beryl Bits is a Base-native B20 primitive with a token/NFT representation layer. The native B20 asset is the economic unit. One whole unit can live as either `1 BBITS` fungible token or `1` crystal NFT, and users can freely move between forms at a strict `1:1` ratio.
 
 The current product intentionally restores the original seed-based NFT variety. Crystal traits are generated from a forge-time seed and stay fixed for that token id. In the current implementation, every trait dimension has a visible SVG effect.
 
 ## Current Scope
 
 - Native Base B20 token with `10,000` max shared supply.
-- Three UUPS proxies: curve, forge, NFT.
+- B20-first invariant surface on the forge contract for token units, NFT units, and total represented units.
+- B20 lifecycle memos for buy, sell, forge, redeem, and redeem-and-sell indexing.
+- Three immutable app contracts: curve, forge, NFT.
 - Fully onchain ERC-721 metadata and SVG.
 - No team allocation.
 - No per-wallet buy cap.
@@ -22,8 +24,8 @@ The current product intentionally restores the original seed-based NFT variety. 
 |---|---|
 | Buy | ETH enters curve, user receives BBITS. |
 | Sell | User burns BBITS through curve and receives ETH payout. |
-| Forge | User burns BBITS and receives a crystal NFT. |
-| Redeem | User burns crystal NFT and receives BBITS. |
+| Forge | User escrows BBITS via `commitForge`, then `reveal`s in a later block to mint crystal NFTs with an unpredictable trait seed. |
+| Redeem | User converts crystal NFTs back into BBITS. |
 | Redeem and sell | User burns NFT and exits to ETH in one transaction. |
 
 ## Economics
@@ -74,16 +76,24 @@ Visual mapping:
 | Inclusion | Distinct inclusion pixels such as vein, bubbles, core, or ancient marks. |
 | Clarity | Distinct highlight pixels: bright gleam, glass bars, prismatic bands, flawless center, or singular core. |
 | Background | Base color and background pattern pixels. |
-| Class | Outer frame style: founder gold frame, signal corner frame, or standard dark stroke. |
+| Class | Outer frame style: signal corner frame, or standard dark stroke (Founder Bit no longer has a distinct gold frame; it shares the standard frame). |
 | Mythic / Radiant | Rare animated sparkle/shine overlays and special edge coloring. |
 
 ## Current Base Sepolia
 
-These addresses are the current testnet deployment record from the fresh `2026-06-30` deploy.
+These addresses are the current immutable, commit-reveal deployment (2026-07-07). The prior proxy deployment's Curve/Forge had their B20 `MINT_ROLE`/`BURN_ROLE` revoked the same day.
 
 | Contract | Address |
 |---|---|
-| B20 | `0xb200000000000000000000A4708E1f0d024AAf5c` |
-| Curve | `0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F` |
-| Forge | `0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543` |
-| NFT | `0xE918e9114D0c6131a04a606740827d6885Aad026` |
+| B20 | `0xb20000000000000000000014d25dae62e6f28275` |
+| Curve | `0xeAE661d54108AC46C9B42d1E6e4ec18Bb55cA566` |
+| Forge | `0x2e1AA50aEC1c026f7Fc2828063356eB2916DE0b8` |
+| NFT | `0x097DCEb9D1b2E3889dbA0305F33f73015E59e60c` |
+
+## Current Implementation Verification
+
+- Immutable app contracts replace the prior proxy/UUPS path; Forge additionally moved to commit-reveal to remove seed predictability.
+- Local `forge test` passes `35/35`.
+- `BerylBitsB20NFT` runtime is `18,429 B`, below EIP-170.
+- Art production is protected by visible trait-dimension tests and locked `previewSVG` golden hashes.
+- Live on Base Sepolia: `script/b20-readiness.sh` passed; `script/sepolia-smoke.sh` completed two full `buy -> commitForge -> reveal -> redeem/sell` cycles with zero commitments left open.

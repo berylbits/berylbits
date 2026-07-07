@@ -14,12 +14,31 @@ export const explorer =
   activeChain.blockExplorers?.default.url ??
   (chainId === base.id ? 'https://basescan.org' : 'https://sepolia.basescan.org');
 
+function requireAddress(name: string, value: string | undefined): Address {
+  if (!value || !/^0x[0-9a-fA-F]{40}$/.test(value)) {
+    throw new ConfigMissingError(name);
+  }
+  return value as Address;
+}
+
+/** Thrown from module load when a required VITE_*_ADDRESS env is missing or malformed. */
+export class ConfigMissingError extends Error {
+  readonly variable: string;
+  constructor(variable: string) {
+    super(
+      `${variable} is not set. Copy .env.example → .env.local and fill in the immutable deploy addresses before running.`,
+    );
+    this.name = 'ConfigMissingError';
+    this.variable = variable;
+  }
+}
+
 export const contracts = {
   chainId,
-  b20: (import.meta.env.VITE_B20_TOKEN_ADDRESS ?? '0xb200000000000000000000A4708E1f0d024AAf5c') as Address,
-  curve: (import.meta.env.VITE_CURVE_ADDRESS ?? '0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F') as Address,
-  forge: (import.meta.env.VITE_FORGE_ADDRESS ?? '0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543') as Address,
-  nft: (import.meta.env.VITE_NFT_ADDRESS ?? '0xE918e9114D0c6131a04a606740827d6885Aad026') as Address,
+  b20: requireAddress('VITE_B20_TOKEN_ADDRESS', import.meta.env.VITE_B20_TOKEN_ADDRESS),
+  curve: requireAddress('VITE_CURVE_ADDRESS', import.meta.env.VITE_CURVE_ADDRESS),
+  forge: requireAddress('VITE_FORGE_ADDRESS', import.meta.env.VITE_FORGE_ADDRESS),
+  nft: requireAddress('VITE_NFT_ADDRESS', import.meta.env.VITE_NFT_ADDRESS),
   projectUri: import.meta.env.VITE_PROJECT_URI ?? 'https://berylbits.xyz',
-  nftStartBlock: BigInt(import.meta.env.VITE_NFT_START_BLOCK ?? 43540154),
+  nftStartBlock: BigInt(import.meta.env.VITE_NFT_START_BLOCK ?? 0),
 };

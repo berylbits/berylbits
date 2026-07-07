@@ -4,9 +4,8 @@ pragma solidity ^0.8.30;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IBerylBitsB20Like} from "./interfaces/IBerylBitsB20Like.sol";
-import {BerylBitsUpgradeableBase} from "./BerylBitsUpgradeableBase.sol";
 
-contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
+contract BerylBitsB20Curve {
     using SafeERC20 for IERC20;
 
     uint256 public constant UNIT = 1 ether;
@@ -14,13 +13,16 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     uint256 public constant SELL_PAYOUT_BPS = 9_200;
     uint256 public constant BPS_DENOMINATOR = 10_000;
     uint256 public constant PUBLIC_UNITS = 10_000;
+    bytes32 public constant MEMO_CURVE_BUY = keccak256("BERYL_BITS_CURVE_BUY");
+    bytes32 public constant MEMO_CURVE_SELL = keccak256("BERYL_BITS_CURVE_SELL");
 
     uint256[8] internal _bandCeilings;
     uint256[8] internal _bandPrices;
 
-    IBerylBitsB20Like public token;
-    address public treasury;
+    IBerylBitsB20Like public immutable token;
+    address public immutable treasury;
     uint256 public marketOutstandingUnits;
+    bool public tradingPaused;
 
     bool private _entered;
 
@@ -34,6 +36,10 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
     error CostExceedsMaximum(uint256 cost, uint256 maxCost);
     error PayoutBelowMinimum(uint256 payout, uint256 minPayout);
     error ZeroAddress();
+    error NotTreasury();
+    error TradingPaused();
+
+    event TradingPauseChanged(bool paused);
 
     modifier nonReentrant() {
         require(!_entered, "REENTRANCY");
@@ -42,14 +48,18 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
         _entered = false;
     }
 
-    /// @custom:oz-upgrades-unsafe-allow constructor
-    constructor() {
-        _disableInitializers();
+    modifier onlyTreasury() {
+        if (msg.sender != treasury) revert NotTreasury();
+        _;
     }
 
-    function initialize(address token_, address admin, address treasury_) external initializer {
-        if (token_ == address(0) || admin == address(0) || treasury_ == address(0)) revert ZeroAddress();
-        __BerylBitsUpgradeableBase_init(admin);
+    modifier whenTrading() {
+        if (tradingPaused) revert TradingPaused();
+        _;
+    }
+
+    constructor(address token_, address treasury_) {
+        if (token_ == address(0) || treasury_ == address(0)) revert ZeroAddress();
         token = IBerylBitsB20Like(token_);
         treasury = treasury_;
         _bandCeilings = [uint256(1_250), 2_500, 3_750, 5_000, 6_250, 7_500, 8_750, 10_000];
@@ -88,23 +98,33 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
         return address(this).balance - liability;
     }
 
-    function buy(uint256 unitCount) external payable nonReentrant whenNotPaused {
+    function pauseTrading() external onlyTreasury {
+        tradingPaused = true;
+        emit TradingPauseChanged(true);
+    }
+
+    function unpauseTrading() external onlyTreasury {
+        tradingPaused = false;
+        emit TradingPauseChanged(false);
+    }
+
+    function buy(uint256 unitCount) external payable nonReentrant whenTrading {
         _buy(unitCount, type(uint256).max);
     }
 
-    function buy(uint256 unitCount, uint256 maxCost) external payable nonReentrant whenNotPaused {
+    function buy(uint256 unitCount, uint256 maxCost) external payable nonReentrant whenTrading {
         _buy(unitCount, maxCost);
     }
 
-    function sell(uint256 unitCount) external nonReentrant whenNotPaused {
+    function sell(uint256 unitCount) external nonReentrant whenTrading {
         _sell(unitCount, 0, msg.sender);
     }
 
-    function sell(uint256 unitCount, uint256 minPayout) external nonReentrant whenNotPaused {
+    function sell(uint256 unitCount, uint256 minPayout) external nonReentrant whenTrading {
         _sell(unitCount, minPayout, msg.sender);
     }
 
-    function sellTo(uint256 unitCount, uint256 minPayout, address payoutRecipient) external nonReentrant whenNotPaused {
+    function sellTo(uint256 unitCount, uint256 minPayout, address payoutRecipient) external nonReentrant whenTrading {
         if (payoutRecipient == address(0)) revert ZeroAddress();
         _sell(unitCount, minPayout, payoutRecipient);
     }
@@ -115,7 +135,7 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
         if (msg.value < totalCost) revert InsufficientPayment(totalCost, msg.value);
 
         marketOutstandingUnits += unitCount;
-        token.mint(msg.sender, unitCount * UNIT);
+        token.mintWithMemo(msg.sender, unitCount * UNIT, MEMO_CURVE_BUY);
 
         uint256 treasuryFee = (totalCost * BUY_FEE_BPS) / BPS_DENOMINATOR;
         if (treasuryFee != 0) _sendETH(treasury, treasuryFee);
@@ -130,20 +150,20 @@ contract BerylBitsB20CurveUpgradeable is BerylBitsUpgradeableBase {
         if (address(this).balance < payout) revert InsufficientLiquidity(payout, address(this).balance);
 
         IERC20(address(token)).safeTransferFrom(msg.sender, address(this), unitCount * UNIT);
-        token.burn(unitCount * UNIT);
+        token.burnWithMemo(unitCount * UNIT, MEMO_CURVE_SELL);
         marketOutstandingUnits -= unitCount;
 
         _sendETH(payoutRecipient, payout);
     }
 
-    function rescueExcessETH(address payable to, uint256 amount) external onlyRole(RESCUE_ROLE) nonReentrant {
+    function rescueExcessETH(address payable to, uint256 amount) external onlyTreasury nonReentrant {
         if (to == address(0)) revert ZeroAddress();
         uint256 excess = excessETH();
         if (amount > excess) revert RescueWouldBreakLiabilities(amount, excess);
         _sendETH(to, amount);
     }
 
-    function rescueERC20(address asset, address to, uint256 amount) external onlyRole(RESCUE_ROLE) {
+    function rescueERC20(address asset, address to, uint256 amount) external onlyTreasury {
         if (asset == address(0) || to == address(0)) revert ZeroAddress();
         if (asset == address(token)) revert CannotRescueB20();
         IERC20(asset).safeTransfer(to, amount);

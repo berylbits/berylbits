@@ -37,8 +37,18 @@ contract BerylBitsB20Token is ERC20, ERC20Permit, AccessControl, Pausable, IBery
         _mintCapped(to, amount);
     }
 
+    function mintWithMemo(address to, uint256 amount, bytes32 memo) external onlyRole(MINT_ROLE) whenNotPaused {
+        _mintCapped(to, amount);
+        emit Memo(msg.sender, memo);
+    }
+
     function burn(uint256 amount) external onlyRole(BURN_ROLE) whenNotPaused {
         _burn(msg.sender, amount);
+    }
+
+    function burnWithMemo(uint256 amount, bytes32 memo) external onlyRole(BURN_ROLE) whenNotPaused {
+        _burn(msg.sender, amount);
+        emit Memo(msg.sender, memo);
     }
 
     function _mintCapped(address to, uint256 amount) internal {

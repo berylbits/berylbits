@@ -4,12 +4,10 @@ pragma solidity ^0.8.30;
 import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
-import {BerylBitsUpgradeableBase} from "./BerylBitsUpgradeableBase.sol";
 
-contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
+contract BerylBitsB20NFT {
     using Strings for uint256;
 
-    bytes32 public constant FORGE_ROLE = keccak256("FORGE_ROLE");
     uint256 public constant MAX_SHARED_UNITS = 10_000;
 
     struct TraitSet {
@@ -28,6 +26,8 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
     string private _symbol;
     uint256 public totalMinted;
     uint256 public liveSupply;
+    address public immutable deployer;
+    address public forge;
 
     mapping(uint256 tokenId => address owner) private _owners;
     mapping(address owner => uint256 balance) private _balances;
@@ -41,21 +41,32 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
     error InvalidReceiver();
     error NotApprovedOrOwner();
     error ZeroAddress();
+    error NotForge();
+    error NotDeployer();
+    error ForgeAlreadyBound();
 
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
+    event ForgeBound(address indexed forge);
 
-    /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
-        _disableInitializers();
-    }
-
-    function initialize(address admin) external initializer {
-        if (admin == address(0)) revert ZeroAddress();
-        __BerylBitsUpgradeableBase_init(admin);
+        deployer = msg.sender;
         _name = "Beryl Bits";
         _symbol = "BBITS-NFT";
+    }
+
+    modifier onlyForge() {
+        if (msg.sender != forge || forge == address(0)) revert NotForge();
+        _;
+    }
+
+    function bindForge(address forge_) external {
+        if (msg.sender != deployer) revert NotDeployer();
+        if (forge_ == address(0)) revert ZeroAddress();
+        if (forge != address(0)) revert ForgeAlreadyBound();
+        forge = forge_;
+        emit ForgeBound(forge_);
     }
 
     function name() external view returns (string memory) {
@@ -77,7 +88,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         return owner;
     }
 
-    function approve(address to, uint256 tokenId) external whenNotPaused {
+    function approve(address to, uint256 tokenId) external {
         address owner = ownerOf(tokenId);
         if (msg.sender != owner && !isApprovedForAll(owner, msg.sender)) revert NotApprovedOrOwner();
         _tokenApprovals[tokenId] = to;
@@ -89,7 +100,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         return _tokenApprovals[tokenId];
     }
 
-    function setApprovalForAll(address operator, bool approved) external whenNotPaused {
+    function setApprovalForAll(address operator, bool approved) external {
         _operatorApprovals[msg.sender][operator] = approved;
         emit ApprovalForAll(msg.sender, operator, approved);
     }
@@ -98,7 +109,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         return _operatorApprovals[owner][operator];
     }
 
-    function transferFrom(address from, address to, uint256 tokenId) public whenNotPaused {
+    function transferFrom(address from, address to, uint256 tokenId) public {
         if (!_isApprovedOrOwner(msg.sender, tokenId)) revert NotApprovedOrOwner();
         _transfer(from, to, tokenId);
     }
@@ -107,12 +118,16 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         safeTransferFrom(from, to, tokenId, "");
     }
 
-    function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory data) public whenNotPaused {
+    function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory data) public {
         transferFrom(from, to, tokenId);
         if (!_checkOnERC721Received(from, to, tokenId, data)) revert InvalidReceiver();
     }
 
-    function mintFromForge(address to, uint256 quantity) external onlyRole(FORGE_ROLE) returns (uint256 firstTokenId) {
+    function mintFromForge(address to, uint256 quantity, bytes32 seedSalt)
+        external
+        onlyForge
+        returns (uint256 firstTokenId)
+    {
         if (to == address(0)) revert ZeroAddress();
         if (liveSupply + quantity > MAX_SHARED_UNITS) revert SupplyExceeded();
 
@@ -121,7 +136,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
             uint256 tokenId = totalMinted + 1;
             totalMinted = tokenId;
             liveSupply += 1;
-            tokenSeed[tokenId] = keccak256(abi.encode(to, tokenId, block.prevrandao, blockhash(block.number - 1)));
+            tokenSeed[tokenId] = keccak256(abi.encode(seedSalt, to, tokenId));
             _owners[tokenId] = to;
             _balances[to] += 1;
             emit Transfer(address(0), to, tokenId);
@@ -130,7 +145,7 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
         }
     }
 
-    function burnFromForge(address owner, uint256 tokenId) external onlyRole(FORGE_ROLE) {
+    function burnFromForge(address owner, uint256 tokenId) external onlyForge {
         if (ownerOf(tokenId) != owner) revert NotTokenOwner();
         delete _tokenApprovals[tokenId];
         delete _owners[tokenId];
@@ -470,14 +485,6 @@ contract BerylBitsB20NFTUpgradeable is BerylBitsUpgradeableBase {
 
     function _classFrame(string memory className) internal pure returns (string memory) {
         bytes32 kind = keccak256(bytes(className));
-        if (kind == keccak256("Founder Bit")) {
-            return string.concat(
-                '<rect x="0" y="0" width="320" height="20" fill="#ffd66e"/>',
-                '<rect x="0" y="300" width="320" height="20" fill="#ffd66e"/>',
-                '<rect x="0" y="0" width="20" height="320" fill="#ffd66e"/>',
-                '<rect x="300" y="0" width="20" height="320" fill="#ffd66e"/>'
-            );
-        }
         if (kind == keccak256("Signal Bit")) {
             return string.concat(
                 '<rect x="0" y="0" width="60" height="20" fill="#64d8ff"/>',
