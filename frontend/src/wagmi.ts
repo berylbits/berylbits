@@ -11,6 +11,9 @@ export const wagmiConfig = getDefaultConfig({
   appName: 'Beryl Bits',
   projectId: walletConnectProjectId,
   chains: [activeChain],
+  // 6s polling keeps the UI responsive without hammering a shared/public RPC endpoint
+  // under concurrent load — Base blocks land ~2s apart, so this is a couple blocks of lag.
+  pollingInterval: 6_000,
   transports: {
     [activeChain.id]: http(rpcUrl),
   },

@@ -4,7 +4,7 @@ pragma solidity ^0.8.30;
 import {Script, console} from "forge-std/Script.sol";
 import {IBerylBitsB20AdminLike} from "../src/interfaces/IBerylBitsB20AdminLike.sol";
 
-/// @notice Applies B20 issuer metadata and governance role hardening to an existing Beryl Bits Base B20 asset.
+/// @notice Applies B20 issuer metadata to an existing Beryl Bits Base B20 asset.
 /// @dev Requires the broadcaster to hold DEFAULT_ADMIN_ROLE and METADATA_ROLE where relevant.
 contract ConfigureBerylBitsB20Metadata is Script {
     function run() external {
@@ -13,12 +13,17 @@ contract ConfigureBerylBitsB20Metadata is Script {
         string memory contractUri = vm.envString("B20_CONTRACT_URI");
         string memory website = vm.envString("BERYL_BITS_WEBSITE");
         string memory docs = vm.envString("BERYL_BITS_DOCS_URI");
-        string memory nft = _addressString(vm.envAddress("NFT_PROXY_ADDRESS"));
-        string memory forge = _addressString(vm.envAddress("FORGE_PROXY_ADDRESS"));
-        string memory curve = _addressString(vm.envAddress("CURVE_PROXY_ADDRESS"));
-        string memory team = _addressString(vm.envAddress("TEAM_ADDRESS"));
+        string memory nft = _addressString(vm.envAddress("NFT_ADDRESS"));
+        string memory forge = _addressString(vm.envAddress("FORGE_ADDRESS"));
+        string memory curve = _addressString(vm.envAddress("CURVE_ADDRESS"));
 
         vm.startBroadcast();
+
+        bytes32 metadataRole = token.METADATA_ROLE();
+        bytes32 pauseRole = token.PAUSE_ROLE();
+        bytes32 unpauseRole = token.UNPAUSE_ROLE();
+
+        token.grantRole(metadataRole, msg.sender);
 
         token.updateContractURI(contractUri);
         token.updateExtraMetadata("project", "Beryl Bits");
@@ -30,17 +35,21 @@ contract ConfigureBerylBitsB20Metadata is Script {
         token.updateExtraMetadata("nft_contract", nft);
         token.updateExtraMetadata("forge_contract", forge);
         token.updateExtraMetadata("curve_contract", curve);
-        token.updateExtraMetadata("team_wallet", team);
-        token.updateExtraMetadata("team_allocation", "25");
-        token.updateExtraMetadata("team_sell_lock", "unlock_at_1000_public_units");
+        token.updateExtraMetadata("team_allocation", "none");
+        token.updateExtraMetadata("fees", "8_percent_buy_fee");
 
-        token.grantRole(token.METADATA_ROLE(), multisig);
-        token.grantRole(token.PAUSE_ROLE(), multisig);
-        token.grantRole(token.UNPAUSE_ROLE(), multisig);
+        token.grantRole(metadataRole, multisig);
+        token.grantRole(pauseRole, multisig);
+        token.grantRole(unpauseRole, multisig);
+
+        // Hand operational roles off to the multisig; do not leave deployer with lingering write access.
+        token.revokeRole(metadataRole, msg.sender);
+        token.revokeRole(pauseRole, msg.sender);
+        token.revokeRole(unpauseRole, msg.sender);
 
         vm.stopBroadcast();
 
-        console.log("Configured B20 metadata and governance metadata/pause roles.");
+        console.log("Configured B20 metadata; roles transferred to multisig, deployer revoked.");
     }
 
     function _addressString(address account) internal pure returns (string memory) {

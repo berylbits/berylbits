@@ -164,6 +164,29 @@ input:focus-visible,
   line-height: 1.5;
 }
 
+.primitive-strip {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 8px 12px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 22px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 253, 246, 0.58);
+  padding: 12px 14px;
+}
+
+.primitive-strip span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-transform: lowercase;
+}
+
+.primitive-strip strong {
+  font-size: 14px;
+}
+
 .eyebrow,
 .action-head p {
   color: var(--base);
@@ -782,6 +805,27 @@ input:focus {
   gap: 12px;
 }
 
+.nft-gallery {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.gallery-owned h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 780px) {
+  .nft-gallery {
+    grid-template-columns: 1fr;
+  }
+}
+
 .preview label {
   display: grid;
   gap: 8px;
@@ -894,13 +938,14 @@ input:focus {
   .action-grid,
   .system-grid,
   .docs-panel,
-  .quote-strip,
+  .primitive-strip,
   .protection-row,
-  .curve-stats,
-  .fee-breakdown,
-  .split-actions,
-  .split-actions.wide {
+  .curve-stats {
     grid-template-columns: 1fr;
+  }
+
+  .primitive-strip {
+    width: 100%;
   }
 
   .activity-row {
@@ -933,3 +978,172 @@ input:focus {
     transition-duration: 1ms !important;
   }
 }
+
+/* --- pause banner --- */
+.pause-banner {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(255, 191, 71, 0.16);
+  border: 1px solid rgba(255, 149, 0, 0.55);
+  color: #4a2c00;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.pause-banner strong {
+  color: #7a3f00;
+  margin-right: 6px;
+}
+
+/* --- trait panel --- */
+.trait-panel {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.trait-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trait-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.trait-badge.mythic {
+  background: linear-gradient(90deg, #ffd66e, #f6b73c);
+  color: #3a2400;
+  box-shadow: 0 0 0 1px rgba(255, 200, 80, 0.5);
+}
+.trait-badge.radiant {
+  background: linear-gradient(90deg, #b8f7ff, #fff7d6, #ffd6f7);
+  color: #04264d;
+  box-shadow: 0 0 0 1px rgba(180, 220, 255, 0.6);
+}
+.trait-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.trait-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 82, 255, 0.06);
+  border: 1px solid rgba(0, 82, 255, 0.14);
+  min-width: 0;
+}
+.trait-chip .trait-dim {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(7, 17, 45, 0.6);
+}
+.trait-chip .trait-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trait-chip .trait-rarity {
+  font-size: 10px;
+  color: rgba(7, 17, 45, 0.55);
+  margin-top: 2px;
+}
+.trait-chip.class-chip {
+  grid-column: span 2;
+  background: rgba(0, 82, 255, 0.1);
+}
+
+/* --- commitments --- */
+.commitment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.commitment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 253, 246, 0.7);
+  border: 1px solid rgba(7, 17, 45, 0.12);
+}
+.commitment-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.commitment-row strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.commitment-row small {
+  font-size: 11px;
+  color: rgba(7, 17, 45, 0.6);
+}
+.commitment-row.reclaimable {
+  background: rgba(255, 149, 0, 0.08);
+  border-color: rgba(255, 149, 0, 0.35);
+}
+.commitment-row button {
+  white-space: nowrap;
+}
+
+/* --- crash screen (ErrorBoundary + BootError) --- */
+.crash-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  padding: 24px;
+}
+.crash-card {
+  max-width: 480px;
+  padding: 28px;
+  background: rgba(255, 253, 246, 0.9);
+  border: 1px solid rgba(7, 17, 45, 0.14);
+  border-radius: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.crash-card h1 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--ink);
+}
+.crash-card p {
+  margin: 0;
+  color: rgba(7, 17, 45, 0.78);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.crash-card .crash-hint {
+  font-size: 12px;
+  color: rgba(7, 17, 45, 0.6);
+}
+.crash-card code {
+  background: rgba(0, 82, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.empty-state.small {
+  font-size: 12px;
+  padding: 8px 0;
+}
+

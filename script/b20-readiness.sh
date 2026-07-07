@@ -50,9 +50,9 @@ expect_true "factory.isB20" "$IS_B20"
 MINT_ROLE="$(role_hash "MINT_ROLE")"
 BURN_ROLE="$(role_hash "BURN_ROLE")"
 
-expect_true "curve.MINT_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$MINT_ROLE" "$CURVE_PROXY_ADDRESS")"
-expect_true "curve.BURN_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$BURN_ROLE" "$CURVE_PROXY_ADDRESS")"
-expect_true "forge.MINT_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$MINT_ROLE" "$FORGE_PROXY_ADDRESS")"
-expect_true "forge.BURN_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$BURN_ROLE" "$FORGE_PROXY_ADDRESS")"
+expect_true "curve.MINT_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$MINT_ROLE" "$CURVE_ADDRESS")"
+expect_true "curve.BURN_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$BURN_ROLE" "$CURVE_ADDRESS")"
+expect_true "forge.MINT_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$MINT_ROLE" "$FORGE_ADDRESS")"
+expect_true "forge.BURN_ROLE" "$(bool_call "$B20_TOKEN_ADDRESS" "hasRole(bytes32,address)(bool)" "$BURN_ROLE" "$FORGE_ADDRESS")"
 
 echo "B20 readiness checks passed."

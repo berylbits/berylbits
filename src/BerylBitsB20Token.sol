@@ -13,27 +13,16 @@ import {IBerylBitsB20Like} from "./interfaces/IBerylBitsB20Like.sol";
 contract BerylBitsB20Token is ERC20, ERC20Permit, AccessControl, Pausable, IBerylBitsB20Like {
     bytes32 public constant MINT_ROLE = keccak256("MINT_ROLE");
     bytes32 public constant BURN_ROLE = keccak256("BURN_ROLE");
-    bytes32 public constant RESERVE_ROLE = keccak256("RESERVE_ROLE");
     bytes32 public constant PAUSE_ROLE = keccak256("PAUSE_ROLE");
 
     uint256 public constant MAX_SHARED_UNITS = 10_000 ether;
-    uint256 public constant RESERVE_UNITS = 0;
-    uint256 public constant PUBLIC_UNITS = MAX_SHARED_UNITS - RESERVE_UNITS;
+    uint256 public constant PUBLIC_UNITS = MAX_SHARED_UNITS;
 
-    uint256 public reserveUnlockTimestamp;
-    uint256 public reserveMintedUnits;
-
-    error ReserveLocked();
-    error ReserveExceeded();
     error MaxSupplyExceeded();
 
-    constructor(address admin, uint256 reserveUnlockTimestamp_)
-        ERC20("Beryl Bits", "BBITS")
-        ERC20Permit("Beryl Bits")
-    {
+    constructor(address admin) ERC20("Beryl Bits", "BBITS") ERC20Permit("Beryl Bits") {
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _grantRole(PAUSE_ROLE, admin);
-        reserveUnlockTimestamp = reserveUnlockTimestamp_;
     }
 
     function pause() external onlyRole(PAUSE_ROLE) {
@@ -48,24 +37,18 @@ contract BerylBitsB20Token is ERC20, ERC20Permit, AccessControl, Pausable, IBery
         _mintCapped(to, amount);
     }
 
+    function mintWithMemo(address to, uint256 amount, bytes32 memo) external onlyRole(MINT_ROLE) whenNotPaused {
+        _mintCapped(to, amount);
+        emit Memo(msg.sender, memo);
+    }
+
     function burn(uint256 amount) external onlyRole(BURN_ROLE) whenNotPaused {
         _burn(msg.sender, amount);
     }
 
-    function mintReserve(address to, uint256 amount) external onlyRole(RESERVE_ROLE) whenNotPaused {
-        if (block.timestamp < reserveUnlockTimestamp) revert ReserveLocked();
-        if (reserveMintedUnits + amount > RESERVE_UNITS) revert ReserveExceeded();
-
-        reserveMintedUnits += amount;
-        _mintCapped(to, amount);
-    }
-
-    function remainingReserveUnits() external view returns (uint256) {
-        return RESERVE_UNITS - reserveMintedUnits;
-    }
-
-    function setReserveUnlockTimestamp(uint256 newUnlockTimestamp) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        reserveUnlockTimestamp = newUnlockTimestamp;
+    function burnWithMemo(uint256 amount, bytes32 memo) external onlyRole(BURN_ROLE) whenNotPaused {
+        _burn(msg.sender, amount);
+        emit Memo(msg.sender, memo);
     }
 
     function _mintCapped(address to, uint256 amount) internal {

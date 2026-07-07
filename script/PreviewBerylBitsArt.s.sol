@@ -2,15 +2,15 @@
 pragma solidity ^0.8.30;
 
 import {Script} from "forge-std/Script.sol";
-import {BerylBitsB20NFTUpgradeable} from "../src/BerylBitsB20NFTUpgradeable.sol";
+import {BerylBitsB20NFT} from "../src/BerylBitsB20NFT.sol";
 
 /// @notice Renders sample crystals (varied cuts + Mythic + Radiant) to ./previews
 /// using the pure previewSVG helper. Run, do not broadcast.
 contract PreviewBerylBitsArt is Script {
-    BerylBitsB20NFTUpgradeable internal nft;
+    BerylBitsB20NFT internal nft;
 
     function run() external {
-        nft = new BerylBitsB20NFTUpgradeable();
+        nft = new BerylBitsB20NFT();
 
         _write("01_hex.svg", _seedForCut(0), 700, "Hex / Standard");
         _write("02_shard.svg", _seedForCut(2), 701, "Shard / Standard");
@@ -36,7 +36,10 @@ contract PreviewBerylBitsArt is Script {
             uint256 roll = uint256(keccak256(abi.encode(s, uint256(1)))) % 100;
             if (roll >= lo[cutIndex] && roll < hi[cutIndex]) {
                 // avoid accidental rare tiers for the "normal" samples
-                if (uint256(keccak256(abi.encode(s, "MYTHIC"))) % 100 != 0 && uint256(keccak256(abi.encode(s, "RADIANT"))) % 1000 != 0) {
+                if (
+                    uint256(keccak256(abi.encode(s, "MYTHIC"))) % 100 != 0
+                        && uint256(keccak256(abi.encode(s, "RADIANT"))) % 1000 != 0
+                ) {
                     return s;
                 }
             }

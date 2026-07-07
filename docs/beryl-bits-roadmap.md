@@ -1,174 +1,70 @@
 # Beryl Bits Roadmap
 
-## Current Status — Phase 5
+## Current Status
 
-Testnet implementation is complete. The project is now in `Phase 5 — Mainnet Readiness`.
+Completed before the immutable-core refactor:
 
-Completed:
+- Restored seed-based crystal variety.
+- Removed the prior market-history NFT trait experiment from the active branch.
+- Removed direct team allocation, team sell lock, team vesting, and per-wallet buy cap code.
+- Removed the app proxy/UUPS path and moved the production path to immutable curve/forge/NFT contracts.
+- Prior Base Sepolia B20 + curve/forge/NFT proxy deployment remains live until the next fresh immutable testnet deploy.
+- Updated frontend fallbacks, env examples, docs, and deployment record.
+- Completed a local contract/system scan and patched defensive validation issues.
+- Improved trait rendering so each trait dimension has a visible 1:1 SVG effect and added tests that fail if a trait dimension stops affecting art.
 
-- Product, architecture, and roadmap docs exist.
-- Foundry contract project is implemented.
-- Upgradeable curve, forge, NFT, and legacy team vesting contracts are implemented.
-- Native B20 test deployment exists.
-- Bonding curve, forge, redeem, redeem-and-sell, pause, role, rescue, SVG, and direct team allocation tests have passed locally.
-- Base testnet deployment exists with curve, forge, NFT, B20 asset, and historical vesting addresses.
-- Frontend exists with RainbowKit wallet connection.
-- Frontend has `Trade`, `Forge`, `Redeem`, `Docs`, and `System` tabs.
-- Frontend copy now treats B20 as the standard, not the token name.
-- Frontend redeem tab has NFT owner scanning fallback.
-- RainbowKit app id is configured through `VITE_RAINBOW_PROJECT_ID` with `VITE_WALLETCONNECT_PROJECT_ID` as fallback.
-- Treasury is currently configured as the deployer wallet.
-- Final address policy is currently deployer wallet for treasury, admin, multisig, timelock, and team beneficiary.
-- Latest testnet smoke passed on `2026-06-26`: `buy -> forge -> redeemAndSell` and `buy -> forge -> redeem -> sell`.
-- Latest Sepolia redeploy uses native B20 `0xB20000000000000000000069d62bC417C3c5ca7E`, curve `0x5A0Ee112843DdA023b778c77cffb9904407188E0`, forge `0x272d1CBdf4f8D7091A958Af28746990a921BBd68`, and NFT `0x3848C9d288bef5083Ea6ca6C5262C7763559d427`.
-- Latest Sepolia economics verified onchain after curve upgrade: first buy `0.0005 ETH`, first sell payout `0.00046 ETH`, buy fee `800 bps`, sell payout `9200 bps`, public cap `9,975`.
-- Old Sepolia proxy B20 mint/burn roles were revoked; deployer temporary mint role was also revoked after the `25` token team mint.
-- Latest smoke ended with deployer holding two live crystal NFTs after the final economics upgrade.
-- Pashov-style AI security review high-confidence findings were patched locally: live-supply NFT cap, admin-only `initializeV2`, and non-upgradeable forge reentrancy guard.
-- V3 upgrade shipped to Sepolia on `2026-06-26`: curve team sell lock added (`setTeamSellLock`), `forgeWithPermit` removed from forge. New curve impl `0x10455EC9A64D20CcA736d2a92B67c6BE55e8624a`, forge impl `0x979215246711b24594276216790e4e9B2a378819`.
-- V3 E2E verified onchain: team sell reverts `TeamSellLocked` below the unlock threshold and succeeds once public demand reaches it; `forgeWithPermit` selector now reverts; forge `curve()` storage preserved; full buy/forge/redeem/sell regression smoke passed.
-- `2026-06-28` mainnet-prep pass: added `uint256[48] __gap` to `BerylBitsUpgradeableBase`; added `GrantBerylBitsB20Roles.s.sol` (the previously-manual B20 mint/burn role grant); pointed `b20-readiness.sh` at Base mainnet; ran a 12-agent pashov-style review (one credible-commitment finding on the team sell lock plus documented leads, no new blocker).
-- `2026-06-28` fresh full Sepolia rehearsal (new B20 + new curve/forge/NFT proxies) verified end to end: team-wallet and a separately funded public-user wallet both ran buy → forge → redeem → sell / redeemAndSell; the 8-band price table matched spec exactly; multi-band buy pricing crossed bands correctly; `setMaxBuyUnitsPerWallet` enforced `WalletBuyCapExceeded`; and curve/forge/NFT pause-unpause all behaved. Confirmed live the buy-cap accounting gap (buys made while the cap is `0` are not tracked).
-- Frontend buy panel simplified: fee/spread readouts removed from the Trade tab (fees documented only in the Docs tab) and trade size bounded per wallet (buy ≤ remaining cap, sell ≤ token balance, button disabled with a warning past the limit).
+Completed on `2026-07-07`:
 
-Not complete:
+- Replaced the active app core with immutable `BerylBitsB20Curve`, `BerylBitsB20Forge`, and `BerylBitsB20NFT`.
+- Removed app UUPS/proxy upgrade roles, initializers, and active app governance setup.
+- Added treasury-only Curve trading pause and limited rescue.
+- Added one-time NFT `bindForge(address)`.
+- Added `previewSVG` golden master hash coverage for art preservation.
+- Moved Forge to a two-step commit/reveal (`commitForge` / `reveal` / `reclaim`) so trait seeds are bound to a commit-block hash unknown to the caller, closing a rarity-sniping gap in the original single-tx `forge(quantity)`.
+- Added frontend trait/rarity panel, pause-aware buy/sell/redeem gating, fail-loud env config, an app-level error boundary, and on-chain discovery of a user's open commitments (via `ForgeCommitted` log scan) so a closed tab never strands a pending forge.
+- Verified local immutable core with `forge test` `35/35`, `forge build --sizes`, and frontend production build.
+- Deployed the immutable core to Base Sepolia and revoked the prior proxy Curve/Forge's B20 `MINT_ROLE`/`BURN_ROLE`, so only the immutable core can mint/burn BBITS.
 
-- Mainnet B20 deployment is not complete.
-- Mainnet Safe/multisig and timelock are intentionally set to deployer wallet for now.
-- Mainnet team wallet is intentionally set to deployer wallet.
-- Mainnet contractURI and metadata hosting are not finalized.
-- Mainnet role assignment and temporary mint role revocation are not executed because mainnet is not deployed yet.
-- Frontend is not deployed to production hosting.
-- Final mainnet smoke tests are not run.
-- Independent human security review is still not complete.
+## Current Sepolia Deployment
 
-## Phase 0 — Docs Freeze
+| Contract | Address |
+|---|---|
+| B20 | `0xb20000000000000000000014d25dae62e6f28275` |
+| Curve | `0xeAE661d54108AC46C9B42d1E6e4ec18Bb55cA566` |
+| Forge | `0x2e1AA50aEC1c026f7Fc2828063356eB2916DE0b8` |
+| NFT | `0x097DCEb9D1b2E3889dbA0305F33f73015E59e60c` |
 
-- status: complete
-- finalized product spec
-- finalized architecture
-- finalized roadmap
-- locked the `1 token <-> 1 NFT` primitive
-- locked `10,000` shared units and `25` direct team allocation
+Deployed and smoke-tested 2026-07-07. Full record, retired-proxy history, and role-revocation transaction hashes are in [`deployments/base-sepolia.json`](../deployments/base-sepolia.json).
 
-## Phase 1 — Project Bootstrap
+Verification:
 
-- status: complete
-- initialized Foundry project structure
-- installed `forge-std`
-- installed `openzeppelin-contracts`
-- installed `base-std`
-- set remappings and compile targets
+- `PUBLIC_UNITS = 10000`.
+- B20 supply cap is `10000e18`.
+- Initial team allocation is `none`.
+- Curve and forge hold B20 mint/burn roles; the retired proxy Curve/Forge do not (revoked same day).
+- `script/b20-readiness.sh` passed.
+- Smoke path (`script/sepolia-smoke.sh`) covered two full `buy -> commitForge -> reveal -> redeem/redeemAndSell -> sell` cycles.
+- Post-smoke: `forgeTotalCommittedUnits = 0` (no dangling commitments), `nftLiveSupply = 1`, `totalMinted = 3`.
 
-## Phase 2 — B20 + Curve
+## Remaining Before Mainnet
 
-- status: complete for testnet, pending final mainnet B20 execution
-- implemented `BerylBitsB20Token` local shim
-- implemented `BerylBitsB20CurveUpgradeable`
-- added native B20 `contractURI` and Asset `extraMetadata` configuration path
-- documented v1 policy gating as disabled
-- added buy and sell tests
-- added buy fee, sell payout, and excess rescue tests
-- added slippage-protected buy/sell tests
+1. Wait for Base mainnet `base.b20_asset` activation to return `true`.
+2. Finalize the mainnet `B20_SALT` on deploy day.
+3. Decide whether mainnet reuses a fresh B20 asset or, if ever redeploying Curve/Forge again, revoke the prior pair's roles as done on Sepolia.
+4. Deploy fresh mainnet B20 + immutable curve/forge/NFT contracts.
+5. Fix or skip `ConfigureBerylBitsB20Metadata`'s multisig-role step if `MULTISIG_ADDRESS == DEPLOYER_ADDRESS` (see mainnet runbook "Known gap") — as written it grants then immediately revokes the same roles from the same address when custody is deployer-held.
+6. Verify onchain reads and update production frontend env.
 
-## Phase 3 — Forge + NFT
+## Mainnet Preparation Decisions
 
-- status: complete
-- implemented `BerylBitsB20ForgeUpgradeable`
-- implemented `BerylBitsB20NFTUpgradeable`
-- implemented centered crystal-only onchain SVG
-- added `1:1` forge and redeem tests
-- added `redeemAndSell` tests
-- added UUPS, pause, role, and rescue tests
-- added direct team allocation tests
+- The immutable, commit-reveal code path is now live and verified on Base Sepolia; the prior proxy deployment is retired (roles revoked) but its addresses remain on record for history.
+- Mainnet will use a fresh B20 plus fresh immutable curve, forge, and NFT contracts.
+- Initial mainnet B20 admin and treasury custody are deployer-held at `0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa`; app core has no governance roles.
+- Frontend production env keeps zero contract placeholders until the fresh mainnet deploy is verified.
+- The only deploy blocker is Base mainnet B20 asset activation.
 
-## Phase 4 — Sepolia
+## Known Non-Blockers
 
-- status: complete for test environment
-- created deployer wallet with `cast`
-- shared fundable address
-- deployed to Base testnet
-- verified role wiring
-- deployed historical vesting on testnet; current mainnet model is `25` direct team tokens
-- ran smoke/read checks against deployed contracts
-- inspected rendered tokens
-- built frontend against deployed addresses
-- upgraded curve economics to `800 bps` buy fee and `9200 bps` sell payout
-- verified final Sepolia quotes: `quoteBuy(1)=0.0005 ETH`, `quoteSell(1)=0.00046 ETH`
-
-Remaining in Phase 4:
-
-- Optional: manually open the frontend with the deployer wallet and confirm current owned token IDs render in the Redeem tab.
-- Optional: rerun smoke once more after any contract or frontend RPC logic change.
-
-## Phase 5 — Mainnet Readiness
-
-- status: active
-- final treasury address set to deployer wallet
-- final admin/multisig address set to deployer wallet
-- final timelock address set to deployer wallet
-- final team wallet set to deployer wallet
-- final economics set to `0.0005 ETH` first buy, `800 bps` buy fee, and `9200 bps` sell payout
-- finalize contractURI and metadata host
-- prepare final mainnet deploy params
-- verify operational checklist
-- confirm B20 mainnet availability and activation path
-- run B20 readiness script: activation, `isB20`, and role checks
-- dry-run mainnet deploy scripts with final env values
-- run final local test suite before broadcast
-- rerun pashov-style review on final mainnet code
-- execute mainnet deploy
-- verify roles and revoke temporary deployer permissions
-- run mainnet smoke: `buy -> forge -> redeemAndSell`
-
-Current decision notes:
-
-- Treasury is deployer wallet by user decision.
-- Admin, multisig, timelock, and team beneficiary are deployer wallet by user decision.
-- Safer recommended treasury/admin remains a Safe multisig, but that is not the current decision.
-- User-facing copy should say `Beryl Bits token`, not `B20 token`.
-
-## Phase 6 — Post-Launch Backlog
-
-- season system
-- collectible upgrades
-- crafting or merge mechanics
-- rarity-aware secondary features
-- analytics dashboard
-
-## Immediate Next Checklist
-
-1. Confirm final mainnet RPC endpoint and deployer wallet ETH balance.
-2. Confirm final `B20_CONTRACT_URI`, project domain, and public metadata URLs.
-3. Prepare mainnet `.env` with deployer wallet for treasury, admin/multisig, timelock, and team beneficiary.
-4. Deploy the native Base B20 asset with supply cap `10,000 ether`.
-5. Deploy the UUPS curve, forge, and NFT proxy set.
-6. Grant B20 `MINT_ROLE` and `BURN_ROLE` to curve and forge via `GrantBerylBitsB20Roles.s.sol` (`base-forge --skip-simulation`).
-7. Configure B20 metadata: NFT contract, forge contract, curve contract, team wallet, and team allocation.
-8. Direct-mint `25` off-curve team tokens to deployer/team wallet (run `MintBerylBitsTeamAllocation` with `--slow`), then revoke temporary deployer mint role.
-9. Call `curve.setTeamSellLock(TEAM_ADDRESS, unlockUnits)` with the chosen mainnet unlock threshold.
-10. Verify economics onchain: buy fee `800 bps`, sell payout `9200 bps`, `quoteBuy(1)=0.0005 ETH`, `quoteSell(1)=0.00046 ETH`.
-11. Run B20 readiness checks: activation, `isB20`, and curve/forge role checks.
-12. Run mainnet smoke with minimum size: `buy -> forge -> redeemAndSell`.
-13. Deploy frontend with mainnet addresses only after smoke passes.
-
-## Mainnet Go/No-Go
-
-Go conditions:
-
-- `forge test --offline` passes.
-- `npm run build` passes.
-- B20 mainnet activation is available.
-- `B20Factory.isB20(mainnetToken) == true`.
-- Curve/forge have native B20 mint and burn roles.
-- Temporary deployer mint role is revoked after the `25` token team mint.
-- Onchain economics return `BUY_FEE_BPS=800`, `SELL_PAYOUT_BPS=9200`, `quoteBuy(1)=0.0005 ETH`, and `quoteSell(1)=0.00046 ETH`.
-- Mainnet smoke completes with no stuck B20 in forge and no unexpected NFT ownership issue.
-
-No-go conditions:
-
-- B20 activation or factory verification fails.
-- Deployer wallet has insufficient Base ETH for deploy plus smoke.
-- Mainnet metadata URL is not available.
-- Role checks fail or temporary mint role remains active unexpectedly.
-- Smoke test fails on buy, forge, redeem, or redeem-and-sell.
+- Foundry emits lint notes for naming style, modifier size suggestions, NFT string hashing, and the preview script's `vm.writeFile`; builds/tests pass.
+- Frontend production build emits third-party Rollup PURE annotation and large chunk warnings from wallet packages.
+- Current testnet roles are deployer-held by user decision; the initial mainnet custody decision is also deployer-held.
