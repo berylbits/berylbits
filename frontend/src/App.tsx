@@ -441,6 +441,8 @@ export function App() {
   const forgeAmount = forgeUnits * unit;
   const needsForgeApproval = forgeAmount > 0n && (effectiveForgeAllowance ?? 0n) < forgeAmount;
   const overForgeCommitLimit = maxCommitQuantity !== undefined && forgeUnits > maxCommitQuantity;
+  const MAX_REDEEM_BATCH = 100;
+  const overRedeemBatchLimit = selectedIds.length > MAX_REDEEM_BATCH;
   const sellAmount = tradeUnits * unit;
   const needsCurveApproval = sellAmount > 0n && (effectiveCurveAllowance ?? 0n) < sellAmount;
   const activeTradeQuote = tradeSide === 'buy' ? quoteBuy : quoteSell;
@@ -927,14 +929,14 @@ export function App() {
               />
               <button
                 className="button primary full"
-                disabled={busy || selectedIds.length === 0 || redeemSellBlockedByPause}
+                disabled={busy || selectedIds.length === 0 || redeemSellBlockedByPause || overRedeemBatchLimit}
                 onClick={redeemAndSell}
-                title={redeemSellBlockedByPause ? 'curve paused — use redeem to tokens' : undefined}
+                title={redeemSellBlockedByPause ? 'curve paused — use redeem to tokens' : overRedeemBatchLimit ? `select at most ${MAX_REDEEM_BATCH} crystals per batch` : undefined}
               >
-                {redeemSellBlockedByPause ? 'curve paused' : busy ? busyButtonText : 'redeem + sell selected'}
+                {overRedeemBatchLimit ? `max ${MAX_REDEEM_BATCH} per batch` : redeemSellBlockedByPause ? 'curve paused' : busy ? busyButtonText : 'redeem + sell selected'}
               </button>
-              <button className="button secondary full" disabled={busy || selectedIds.length === 0} onClick={redeem}>
-                redeem selected to tokens
+              <button className="button secondary full" disabled={busy || selectedIds.length === 0 || overRedeemBatchLimit} onClick={redeem}>
+                {overRedeemBatchLimit ? `max ${MAX_REDEEM_BATCH} per batch` : 'redeem selected to tokens'}
               </button>
             </div>
           )}

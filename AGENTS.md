@@ -39,6 +39,12 @@
   - pause/unpause Curve trading,
   - rescue non-B20 tokens from Curve,
   - rescue only ETH above `curveLiability()`.
+- Buy fee (`800 bps`) is pushed automatically: every `buy` sends the treasury cut
+  directly in the same transaction, no claim needed.
+- Sell fee (the `800 bps` withheld from the `9200 bps` sell payout) is **not**
+  pushed — it accumulates as ETH sitting in the Curve contract. Treasury must
+  actively call `rescueExcessETH(to, amount)` to withdraw it; check `excessETH()`
+  first to see what's currently claimable.
 - Curve trading pause only blocks Curve buy/sell/sellTo.
 - `redeem` must remain available while Curve trading is paused.
 - `redeemAndSell` may fail while paused because it uses Curve sell.

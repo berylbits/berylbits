@@ -18,7 +18,9 @@ const publicEndpoints =
     ? ['https://base-rpc.publicnode.com', 'https://mainnet.base.org']
     : ['https://base-sepolia-rpc.publicnode.com', 'https://sepolia.base.org'];
 
-const transport = rpcUrl ? http(rpcUrl) : fallback(publicEndpoints.map((url) => http(url)));
+const transport = rpcUrl
+  ? fallback([http(rpcUrl), ...publicEndpoints.map((url) => http(url))])
+  : fallback(publicEndpoints.map((url) => http(url)));
 
 export const wagmiConfig = getDefaultConfig({
   appName: 'Beryl Bits',
