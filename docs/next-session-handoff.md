@@ -4,11 +4,11 @@
 
 ## Where things stand
 
-Repo: `/Users/mehmet/Desktop/baseb20` (git repo, GitHub remote `berylbits/berylbits.git`, branch `codex/original-github-state`; frontend changes are merged into `main` via PR #5 and Vercel deploys `main` to production).
+Repo: `/Users/mehmet/Desktop/baseb20` (git repo, GitHub remote `berylbits/berylbits.git`, branch `main`; frontend changes are merged into `main` via PR #5 and Vercel deploys `main` to production).
 
 - **Local**: `forge test` → `37/37` passing. `forge build --sizes` → `BerylBitsB20NFT` runtime `18,067 B` (below EIP-170). `cd frontend && npm run build` → passing.
 - **Live on Base Sepolia**: a fully fresh stack — brand-new native B20 asset + freshly deployed, non-upgradeable Curve/Forge/NFT. No prior Curve/Forge ever held roles on this B20 token. Addresses and full history are in [`deployments/base-sepolia.json`](../deployments/base-sepolia.json). `script/b20-readiness.sh` and `script/sepolia-smoke.sh` both pass against it.
-- **Mainnet**: blocked on exactly one thing — `base.b20_asset` activation on Base mainnet. Every other precondition is met: deployer wallet is funded, the multisig role-gap script fix is in, contracts and frontend are verified. Do not attempt a mainnet broadcast until activation returns `true`.
+- **Live on Base Mainnet**: fresh native B20 asset + freshly deployed immutable Curve/Forge/NFT. Addresses and full record are in [`deployments/base-mainnet.json`](../deployments/base-mainnet.json). Read-only onchain verification passed; mainnet forge smoke was not run automatically so first NFT token ids remain unconsumed.
 
 ## Core design decisions already locked in (do not silently revert)
 
@@ -23,11 +23,8 @@ Repo: `/Users/mehmet/Desktop/baseb20` (git repo, GitHub remote `berylbits/berylb
 
 ## Known open items (not yet fixed)
 
-1. **Mainnet activation** is the only deploy blocker. Re-check with the preflight script before doing anything mainnet-related:
-   ```bash
-   BASE_MAINNET_RPC_URL=https://mainnet.base.org bash script/mainnet-activation-preflight.sh
-   ```
-2. **Dedicated production RPC provider** not yet configured in Vercel — `VITE_RPC_URL` should be set to an Alchemy/QuickNode/etc. endpoint before real launch traffic; the public-endpoint fallback is a safety net, not a scale solution.
+1. **Dedicated production RPC provider** not yet configured in Vercel — `VITE_RPC_URL` should be set to the user's dedicated Alchemy/QuickNode/etc. endpoint before real launch traffic; the public-endpoint fallback is a safety net, not a scale solution.
+2. **Mainnet smoke decision** — read-only verification passed and Sepolia smoke already covered full commit/reveal flows. A mainnet forge smoke would consume early NFT token ids, so only run it if the user explicitly accepts that.
 3. **Commit-reveal preview/reroll** (see above) — known, discussed, explicitly deprioritized by the user. Do not "fix" this without being asked again.
 
 ## Rules to keep following
@@ -40,4 +37,4 @@ Repo: `/Users/mehmet/Desktop/baseb20` (git repo, GitHub remote `berylbits/berylb
 
 ## Suggested first step next session
 
-Ask the user what they want to work on. Most likely: (a) check mainnet B20 activation and, once live, run the mainnet deploy sequence in `docs/beryl-bits-mainnet-runbook.md`, (b) set up a dedicated production RPC provider in Vercel, or (c) something new.
+Ask the user what they want to work on. Most likely: (a) set production Vercel env and deploy the frontend against mainnet, (b) decide whether to run a mainnet smoke that consumes early NFT token ids, or (c) something new.

@@ -1,8 +1,21 @@
 # Beryl Bits Mainnet Runbook
 
+## Status
+
+Mainnet deployment completed on 2026-07-09. Full record is in [`deployments/base-mainnet.json`](../deployments/base-mainnet.json).
+
+| Contract | Address |
+|---|---|
+| B20 | `0xb200000000000000000000A4708E1f0d024AAf5c` |
+| Curve | `0x6cB95931F668B2A8a1532701c7f81BAaE440d4Bf` |
+| Forge | `0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4` |
+| NFT | `0xff8A3c48952A5A2D93c91F6E6396bfDDF89c3090` |
+
+Mainnet read-only verification passed. Mainnet forge smoke was not run automatically because it would consume early NFT token ids.
+
 ## Preconditions
 
-- Base mainnet B20 activation is live. Do not broadcast before the registry returns `true`.
+- Base mainnet B20 activation is live. For any future redeploy, do not broadcast before the registry returns `true`.
 - Initial mainnet custody is intentionally deployer-held. `TREASURY_ADDRESS`, `MULTISIG_ADDRESS`, and `TIMELOCK_ADDRESS` all use `0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa`; the app core itself has no governance roles.
 - `base-forge` and `base-cast` are installed.
 - `.env.mainnet.example` has been copied to a local untracked env file and `DEPLOYER_PRIVATE_KEY` is supplied only through the local shell or secret manager.
@@ -136,7 +149,7 @@ Expected launch values:
 
 ## Production Frontend Env
 
-Keep `frontend/env.mainnet.example` contract addresses at `0x0000000000000000000000000000000000000000` until the mainnet deploy is complete. After verification, fill production env with the fresh mainnet B20, curve, forge, NFT, and NFT start block values. Do not ship a mainnet build with Sepolia addresses.
+Use the fresh mainnet B20, curve, forge, NFT, and NFT start block values from [`deployments/base-mainnet.json`](../deployments/base-mainnet.json). Do not ship a mainnet build with Sepolia addresses. Set a dedicated production `VITE_RPC_URL` in Vercel rather than relying only on public fallback endpoints.
 
 ## Do Not Run
 

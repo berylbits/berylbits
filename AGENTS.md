@@ -41,10 +41,11 @@
   - rescue only ETH above `curveLiability()`.
 - Buy fee (`800 bps`) is pushed automatically: every `buy` sends the treasury cut
   directly in the same transaction, no claim needed.
-- Sell fee (the `800 bps` withheld from the `9200 bps` sell payout) is **not**
-  pushed — it accumulates as ETH sitting in the Curve contract. Treasury must
-  actively call `rescueExcessETH(to, amount)` to withdraw it; check `excessETH()`
-  first to see what's currently claimable.
+- There is no separate sell-fee claim path in the current Curve math: the `800 bps`
+  spread is realized as the buy fee pushed to treasury, while the remaining `9200 bps`
+  stays in Curve as sell liability. Under normal buy/sell flow `excessETH()` should be
+  `0`; `rescueExcessETH(to, amount)` is only for ETH above `curveLiability()`, such as
+  accidental/direct ETH sent to Curve.
 - Curve trading pause only blocks Curve buy/sell/sellTo.
 - `redeem` must remain available while Curve trading is paused.
 - `redeemAndSell` may fail while paused because it uses Curve sell.
@@ -62,6 +63,18 @@
   frame without the user explicitly asking again.
 
 ## Current Live Addresses
+
+Current Base mainnet deployment, fresh immutable stack:
+
+- B20: `0xb200000000000000000000A4708E1f0d024AAf5c`
+- Curve: `0x6cB95931F668B2A8a1532701c7f81BAaE440d4Bf`
+- Forge: `0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4`
+- NFT: `0xff8A3c48952A5A2D93c91F6E6396bfDDF89c3090`
+
+Full mainnet record is in [`deployments/base-mainnet.json`](deployments/base-mainnet.json).
+Read-only onchain verification passed after deployment. Mainnet forge smoke was not
+run automatically because it would consume early NFT token ids; run it only if the
+user explicitly accepts that.
 
 The current Base Sepolia deployment is a fully fresh stack: a brand-new native B20
 asset (not reused from any prior deployment) plus freshly deployed, non-upgradeable
@@ -86,31 +99,20 @@ pass against this deployment as of the date in `deployments/base-sepolia.json`.
 - Do not invent deployment addresses. Update deployment records only after real successful broadcasts.
 - Use `base-forge` / `base-cast` for B20 deploy and Activation Registry work when available.
 
-## Mainnet Gate
+## Mainnet Status
 
-Current status: deployer wallet is funded, `ConfigureBerylBitsB20Metadata`'s
-deployer/multisig role-gap is fixed, and the immutable core is verified on Sepolia.
-The **only** remaining blocker before broadcasting is Base mainnet `base.b20_asset`
-activation returning `true`. Everything else in the deploy order below is ready to
-run as soon as that flips.
+Base mainnet `base.b20_asset` activated and the fresh immutable stack was deployed
+on 2026-07-09. Do not redeploy or broadcast any further mainnet transactions unless
+the user explicitly asks.
 
-Mainnet B20 activation must be checked before any mainnet broadcast:
+For any future mainnet redeploy, activation must still be checked before broadcast:
 
 ```bash
 BASE_MAINNET_RPC_URL=https://mainnet.base.org bash script/mainnet-activation-preflight.sh
 ```
 
-If `base.b20_asset` is false, stop. No mainnet broadcast.
-
-Mainnet deploy order:
-
-1. `CreateBerylBitsB20Token`
-2. `DeployBerylBitsSystem`
-3. `GrantBerylBitsB20Roles`
-4. `ConfigureBerylBitsB20Metadata`
-5. Smoke test
-
-`B20_SALT` is finalized only on mainnet deploy day.
+If `base.b20_asset` is false, stop. No mainnet broadcast. If true, still require
+explicit user approval before any broadcast.
 
 ## Verification
 
@@ -160,7 +162,6 @@ Current expected local status:
 
 ## Documentation Rules
 
-- Keep docs clear that current Sepolia addresses are from the prior proxy deployment until a fresh immutable deploy happens.
-- Keep `frontend/env.mainnet.example` zero-address placeholders until mainnet deploy is complete.
+- Keep docs clear that mainnet is the active production deployment and Sepolia is testnet history/current test deployment.
 - Keep `.env.mainnet.example` secret-free.
 - If deployment records are updated, include whether the record is legacy proxy or immutable current code.

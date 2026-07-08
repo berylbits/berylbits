@@ -4,6 +4,17 @@ Base-native B20 primitive with a 1:1 NFT representation layer. Buy BBITS on the 
 
 Beryl Bits uses one shared economic unit in two forms: the native Base B20 fungible token and an ERC-721 crystal NFT. The B20 token is the primitive; the NFT is a temporary representation of one whole unit. `1 token` can be burned to forge `1 NFT`; `1 NFT` can be burned to restore `1 token`. Liquidity comes from a protocol-owned stepped bonding curve.
 
+## Current Base Mainnet
+
+These are the live mainnet addresses for the fresh immutable deployment. Full deployment metadata is in [`deployments/base-mainnet.json`](deployments/base-mainnet.json).
+
+| Contract | Address |
+|---|---|
+| B20 token | `0xb200000000000000000000A4708E1f0d024AAf5c` |
+| Curve | `0x6cB95931F668B2A8a1532701c7f81BAaE440d4Bf` |
+| Forge | `0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4` |
+| NFT | `0xff8A3c48952A5A2D93c91F6E6396bfDDF89c3090` |
+
 ## Current Base Sepolia
 
 These are the live testnet addresses for a fully fresh deployment: a brand-new native B20 asset (not reused from any prior deployment) plus freshly deployed, non-upgradeable Curve/Forge/NFT. No prior Curve/Forge ever held roles on this B20 token. Full history — including the retired proxy and two abandoned intermediate generations — is in [`deployments/base-sepolia.json`](deployments/base-sepolia.json).
@@ -17,7 +28,9 @@ These are the live testnet addresses for a fully fresh deployment: a brand-new n
 
 ## Current Code Status
 
-Deployed and smoke-tested on Base Sepolia (`buy -> commitForge -> reveal -> redeemAndSell` and `buy -> commitForge -> reveal -> redeem -> sell`, both cycles closed with zero open commitments). Local verification for the immutable core:
+Deployed to Base mainnet and verified with read-only onchain checks. The same code was smoke-tested on Base Sepolia (`buy -> commitForge -> reveal -> redeemAndSell` and `buy -> commitForge -> reveal -> redeem -> sell`, both cycles closed with zero open commitments). Mainnet forge smoke was intentionally not run automatically so the first NFT token ids remain unconsumed unless explicitly used.
+
+Local verification for the immutable core:
 
 - `forge test`: `37/37` passing.
 - `forge build --sizes`: passing.
@@ -95,7 +108,7 @@ Tests assert that changing any trait dimension changes the rendered SVG. Founder
 - Contract addresses are fail-loud: a missing `VITE_*_ADDRESS` throws at boot and shows a "Setup required" screen instead of silently falling back to a hardcoded address.
 - An app-level error boundary plus validated numeric parsing means bad input (e.g. typing a letter into a token-id field) shows an inline error instead of blanking the page.
 - Buy/sell/redeem-and-sell disable and explain themselves when Curve trading is paused; plain `redeem` stays available.
-- A trait/rarity panel and a dedicated NFT lookup tab expose any token's traits and rarity percentages, independent of the buy/forge/redeem flow.
+- The wallet-scoped NFT gallery shows the connected wallet's crystals with trait and rarity details, independent of the buy/forge/redeem flow.
 - Forge is two steps in the UI (commit, then reveal) to match the contract. Open commitments are discovered on load via an on-chain log scan, so a closed tab never strands a pending forge.
 - The active tab persists across reloads via the URL hash.
 
@@ -121,7 +134,7 @@ Use Base Foundry for native B20 precompile calls.
 5. `ConfigureBerylBitsB20Metadata` for contract addresses and `team_allocation=none`.
 6. Smoke test `buy -> commitForge -> reveal -> redeem/sell`.
 
-The current Sepolia deployment record lives in [`deployments/base-sepolia.json`](deployments/base-sepolia.json) and reflects the current immutable, commit-reveal code; the prior proxy deployment is kept there under `legacyProxyDeployment` for history. Product, architecture, and runbook docs live in [`docs/`](docs/).
+The current mainnet deployment record lives in [`deployments/base-mainnet.json`](deployments/base-mainnet.json). The current Sepolia deployment record lives in [`deployments/base-sepolia.json`](deployments/base-sepolia.json) and reflects the immutable, commit-reveal code; the prior proxy deployment is kept there under `legacyProxyDeployment` for history. Product, architecture, and runbook docs live in [`docs/`](docs/).
 
 ## License
 

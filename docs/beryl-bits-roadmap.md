@@ -32,6 +32,7 @@ Completed since (frontend hardening + mainnet-prep cleanup):
 - Added multi-endpoint RPC fallback in `wagmi.ts` (`fallback()` over public endpoints when `VITE_RPC_URL` is unset) so a single timing-out public RPC no longer blanks the whole frontend.
 - Made the NFT gallery tab wallet-scoped (removed the arbitrary token-id lookup; only the connected wallet's crystals show), added 24-per-page pagination with a "load more" control so thumbnail fetches and rendered tiles are bounded regardless of how many crystals a wallet holds, and redesigned the layout so a selected crystal opens a sticky detail panel instead of a permanent empty box.
 - Deployer wallet is funded and ready for the mainnet broadcast sequence.
+- Base mainnet `base.b20_asset` activated and the fresh immutable mainnet stack was deployed on 2026-07-09. Full record is in [`deployments/base-mainnet.json`](../deployments/base-mainnet.json).
 
 ## Current Sepolia Deployment
 
@@ -54,20 +55,36 @@ Verification:
 - Smoke path (`script/sepolia-smoke.sh`) covered two full `buy -> commitForge -> reveal -> redeem/redeemAndSell -> sell` cycles.
 - Post-smoke: `forgeTotalCommittedUnits = 0` (no dangling commitments), `nftLiveSupply = 1`, `totalMinted = 3`.
 
-## Remaining Before Mainnet
+## Mainnet Deployment
 
-1. Wait for Base mainnet `base.b20_asset` activation to return `true` (checked live, not cached — see mainnet runbook "Activation Preflight"; this is the **only** remaining blocker — deployer wallet is funded and every other precondition is met).
-2. Finalize the mainnet `B20_SALT` on deploy day.
-3. Deploy fresh mainnet B20 + immutable curve/forge/NFT contracts (decision already made: mainnet uses a fresh B20, not a reused one — see "Mainnet Preparation Decisions" below).
-4. Verify onchain reads and update production frontend env (`VITE_*_ADDRESS`, `VITE_CHAIN_ID=8453`, and set a dedicated `VITE_RPC_URL` — do not launch on the public-RPC fallback alone).
+| Contract | Address |
+|---|---|
+| B20 | `0xb200000000000000000000A4708E1f0d024AAf5c` |
+| Curve | `0x6cB95931F668B2A8a1532701c7f81BAaE440d4Bf` |
+| Forge | `0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4` |
+| NFT | `0xff8A3c48952A5A2D93c91F6E6396bfDDF89c3090` |
+
+Verification:
+
+- Base mainnet `base.b20_asset = true`.
+- B20 `factory.isB20 = true`.
+- B20 supply cap is `10000e18`; initial `totalSupply = 0`.
+- Curve `PUBLIC_UNITS = 10000`, `quoteBuy(1) = 0.0005 ETH`, `marketOutstandingUnits = 0`.
+- Curve and forge hold B20 mint/burn roles.
+- NFT is bound to Forge, `liveSupply = 0`, `totalMinted = 0`.
+- Mainnet forge smoke was not run automatically to avoid consuming the first NFT token ids.
+
+## Remaining After Mainnet
+
+1. Set Vercel production env with the mainnet addresses, `VITE_CHAIN_ID=8453`, `VITE_NFT_START_BLOCK=48379321`, and the dedicated production `VITE_RPC_URL`.
+2. Decide whether to run an explicit small mainnet smoke that consumes an NFT token id, or preserve token ids and rely on read-only checks plus Sepolia smoke.
 
 ## Mainnet Preparation Decisions
 
-- The immutable, commit-reveal code path is now live and verified on Base Sepolia; the prior proxy deployment is retired (roles revoked) but its addresses remain on record for history.
-- Mainnet will use a fresh B20 plus fresh immutable curve, forge, and NFT contracts.
+- The immutable, commit-reveal code path is now live and verified on Base mainnet and Base Sepolia; the prior proxy deployment is retired (roles revoked) but its addresses remain on record for history.
+- Mainnet uses a fresh B20 plus fresh immutable curve, forge, and NFT contracts.
 - Initial mainnet B20 admin and treasury custody are deployer-held at `0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa`; app core has no governance roles.
-- Frontend production env keeps zero contract placeholders until the fresh mainnet deploy is verified.
-- The only deploy blocker is Base mainnet B20 asset activation.
+- Frontend production env should use the fresh mainnet addresses and a dedicated RPC provider.
 
 ## Known Non-Blockers
 

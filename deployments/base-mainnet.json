@@ -1,0 +1,66 @@
+{
+  "network": "base-mainnet",
+  "chainId": 8453,
+  "deployedAt": "2026-07-09",
+  "model": "immutable-commit-reveal-forge-fresh-b20",
+  "codeStatus": "Current repository production path. Fresh mainnet deployment: a brand new native B20 asset plus freshly deployed, non-upgradeable Curve/Forge/NFT with no app admin/governance roles. Forge uses two-step commit/reveal so trait seeds are bound to a block hash unknown at commit time. Founder Bit metadata remains, without the old gold SVG border overlay.",
+  "addresses": {
+    "b20": "0xb200000000000000000000A4708E1f0d024AAf5c",
+    "curve": "0x6cB95931F668B2A8a1532701c7f81BAaE440d4Bf",
+    "forge": "0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4",
+    "nft": "0xff8A3c48952A5A2D93c91F6E6396bfDDF89c3090"
+  },
+  "frontend": {
+    "nftStartBlock": 48379321
+  },
+  "deployment": {
+    "b20Salt": "0x7c6f1c3a3563d34deb9bad5025b3a291c10769f04640137f6c9ac8ce0f14ad22",
+    "createB20Block": 48379290,
+    "deploySystemBlock": 48379321,
+    "grantRolesFirstBlock": 48379339,
+    "configureMetadataFirstBlock": 48379360
+  },
+  "transactions": {
+    "createB20Token": "0x4c5c4348b69707f5ec4e04980409f3dbbb9c9fd91bbab6d01d1a35adcf99acbf",
+    "deployCurve": "0xf7c15fc050bc7905a3d043ba492c70300f8c426db7f3dff99d911f4e45137fbf",
+    "deployNFT": "0x93c9cf1aea11d406c2ff35586a7b76562c5af803aef54ad7d2f7089e5c83745f",
+    "deployForge": "0x1bceaffa896e4a5d808c0f286c81ca6a6827bd3c0519285c1d85676cf5823503",
+    "bindForge": "0x1c3d6522887d6b73c0f4148007d13ba7733a3678700b8391659009b9457b9c35",
+    "grantCurveMint": "0xffc0bcdbc18653525e23c0e1f0880215153795c922899bab191ef085ef756c9e",
+    "grantCurveBurn": "0xf30feb7addcaa654d8a02c4261f0d9a2ec619be392fbee84d77078995ea6e690",
+    "grantForgeMint": "0xbe89843e1f1831bb4c132a3149954b8756780584c5ab8ee2a06552caa2203214",
+    "grantForgeBurn": "0xb47d379581389d7fc6390159395d2853b13b6884ec1016f26068e8d86af890fa",
+    "configureMetadataStart": "0x3ab07ba4f81f6b9692dc7d6148d7adb6bc5b749a1425b2d0bc7287d541c1f6ed",
+    "configureMetadataEnd": "0xd09109435e67f249e51e2b98a590a43474f576e65f0ba4d372265e6790ddc1ac"
+  },
+  "verification": {
+    "activationBaseB20Asset": true,
+    "factoryIsB20": true,
+    "tokenName": "Beryl Bits",
+    "tokenSymbol": "BBITS",
+    "tokenDecimals": 18,
+    "tokenTotalSupplyWei": "0",
+    "supplyCap": "10000000000000000000000",
+    "curvePublicUnits": 10000,
+    "curveBuyFeeBps": 800,
+    "curveSellPayoutBps": 9200,
+    "curveMarketOutstandingUnits": 0,
+    "quoteBuyOneWei": "500000000000000",
+    "curveLiabilityWei": "0",
+    "curveExcessETHWei": "0",
+    "nftForgeBinding": "0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4",
+    "nftLiveSupply": 0,
+    "nftTotalMinted": 0,
+    "forgeTotalCommittedUnits": 0,
+    "primitiveInvariantHolds": true,
+    "curveMintRole": true,
+    "curveBurnRole": true,
+    "forgeMintRole": true,
+    "forgeBurnRole": true,
+    "deployerDefaultAdminRole": true,
+    "deployerPauseRole": true,
+    "deployerUnpauseRole": true,
+    "deployerMetadataRole": true,
+    "smoke": "Not run automatically on mainnet to avoid consuming the first NFT token ids; run an explicit small smoke only if the user accepts token-id consumption."
+  }
+}
