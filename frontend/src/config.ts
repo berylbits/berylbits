@@ -1,10 +1,11 @@
 import type { Address } from 'viem';
 import { base, baseSepolia } from 'wagmi/chains';
 
-const chainId = Number(import.meta.env.VITE_CHAIN_ID ?? 84532);
+const chainId = Number(import.meta.env.VITE_CHAIN_ID ?? base.id);
 
-/** Active chain, selected by VITE_CHAIN_ID. Defaults to Base Sepolia. */
-export const activeChain = chainId === base.id ? base : baseSepolia;
+/** Active chain, selected by VITE_CHAIN_ID. Defaults to Base mainnet. */
+export const activeChain =
+  chainId === base.id ? base : chainId === baseSepolia.id ? baseSepolia : failUnsupportedChain(chainId);
 
 /** Optional RPC override; falls back to the chain's public default. */
 export const rpcUrl: string | undefined = import.meta.env.VITE_RPC_URL || undefined;
@@ -31,6 +32,17 @@ export class ConfigMissingError extends Error {
     this.name = 'ConfigMissingError';
     this.variable = variable;
   }
+}
+
+class ConfigUnsupportedChainError extends Error {
+  constructor(chainId: number) {
+    super(`Unsupported VITE_CHAIN_ID ${chainId}. Use ${base.id} for Base mainnet or ${baseSepolia.id} for Base Sepolia.`);
+    this.name = 'ConfigUnsupportedChainError';
+  }
+}
+
+function failUnsupportedChain(chainId: number): never {
+  throw new ConfigUnsupportedChainError(chainId);
 }
 
 export const contracts = {
