@@ -460,46 +460,61 @@ input:focus {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-  gap: 10px;
+  gap: 12px;
+}
+
+.load-more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
 }
 
 .owned-token {
-  display: grid;
-  gap: 8px;
-  min-height: 148px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.48);
+  background: var(--paper-strong);
   color: var(--ink);
-  padding: 10px;
   text-align: left;
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .owned-token:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
 }
 
 .owned-token.selected {
   border-color: var(--base);
-  background: rgba(0, 82, 255, 0.1);
   box-shadow: inset 0 0 0 2px var(--base);
 }
 
-.owned-token span {
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.owned-token div {
+/* The crystal SVG already carries its own dark background, so it fills the tile edge-to-edge
+   like an NFT thumbnail — no second dark wrapper, no floating-in-a-black-slab look. */
+.owned-token .crystal-thumb {
+  aspect-ratio: 1;
+  width: 100%;
   display: grid;
   place-items: center;
-  min-height: 96px;
   background: var(--ink);
+  color: var(--ink-muted);
+  font-size: 12px;
 }
 
-.owned-token svg {
-  width: 92px;
-  height: 92px;
+.owned-token .crystal-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.owned-token span {
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
 }
 
 .empty-state {
@@ -807,43 +822,104 @@ input:focus {
 
 .nft-gallery {
   display: grid;
-  grid-template-columns: minmax(220px, 320px) 1fr;
+  grid-template-columns: 1fr minmax(260px, 320px);
   gap: 20px;
   align-items: start;
 }
 
+.nft-gallery.single {
+  grid-template-columns: 1fr;
+}
+
+.gallery-owned-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.gallery-owned-head h3,
 .gallery-owned h3 {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
+.gallery-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+/* Selected-crystal detail — sticks alongside the grid so scrolling the collection
+   keeps the inspected crystal in view instead of jumping the page around. */
+.nft-gallery .preview {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper-strong);
+}
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preview-head h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.preview-close {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+
+.preview-close:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
 @media (max-width: 780px) {
   .nft-gallery {
     grid-template-columns: 1fr;
   }
-}
-
-.preview label {
-  display: grid;
-  gap: 8px;
-  color: var(--ink-soft);
-  font-size: 13px;
+  .nft-gallery .preview {
+    position: static;
+  }
 }
 
 .svg-box {
   display: grid;
   place-items: center;
-  min-height: 248px;
+  aspect-ratio: 1;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
   background: var(--ink);
   color: var(--paper-strong);
 }
 
 .svg-box svg {
-  width: min(230px, 100%);
-  height: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .balances {
