@@ -26,6 +26,13 @@ Completed on `2026-07-07`:
 - Verified local immutable core with `forge test` `37/37`, `forge build --sizes`, and frontend production build.
 - Deployed a fully fresh stack to Base Sepolia — new native B20 asset plus new Curve/Forge/NFT — after two earlier immutable generations were superseded during hardening (one had its old-B20 roles left ungranted-and-revoked out of scope once the B20 itself was replaced; the other was deployed but never granted roles and is inert). Full history in `deployments/base-sepolia.json`.
 
+Completed since (frontend hardening + mainnet-prep cleanup):
+
+- Fixed the `ConfigureBerylBitsB20Metadata` known gap: the script now only revokes the deployer's `METADATA_ROLE`/`PAUSE_ROLE`/`UNPAUSE_ROLE` when `MULTISIG_ADDRESS != DEPLOYER_ADDRESS`, so deployer-held custody no longer grants-then-immediately-revokes the same roles into a no-owner state.
+- Added multi-endpoint RPC fallback in `wagmi.ts` (`fallback()` over public endpoints when `VITE_RPC_URL` is unset) so a single timing-out public RPC no longer blanks the whole frontend.
+- Made the NFT gallery tab wallet-scoped (removed the arbitrary token-id lookup; only the connected wallet's crystals show), added 24-per-page pagination with a "load more" control so thumbnail fetches and rendered tiles are bounded regardless of how many crystals a wallet holds, and redesigned the layout so a selected crystal opens a sticky detail panel instead of a permanent empty box.
+- Deployer wallet is funded and ready for the mainnet broadcast sequence.
+
 ## Current Sepolia Deployment
 
 | Contract | Address |
@@ -49,11 +56,10 @@ Verification:
 
 ## Remaining Before Mainnet
 
-1. Wait for Base mainnet `base.b20_asset` activation to return `true` (checked live, not cached — see mainnet runbook "Activation Preflight"; this is the only current blocker).
+1. Wait for Base mainnet `base.b20_asset` activation to return `true` (checked live, not cached — see mainnet runbook "Activation Preflight"; this is the **only** remaining blocker — deployer wallet is funded and every other precondition is met).
 2. Finalize the mainnet `B20_SALT` on deploy day.
 3. Deploy fresh mainnet B20 + immutable curve/forge/NFT contracts (decision already made: mainnet uses a fresh B20, not a reused one — see "Mainnet Preparation Decisions" below).
-4. Fix or skip `ConfigureBerylBitsB20Metadata`'s multisig-role step if `MULTISIG_ADDRESS == DEPLOYER_ADDRESS` (see mainnet runbook "Known gap") — as written it grants then immediately revokes the same roles from the same address when custody is deployer-held.
-5. Verify onchain reads and update production frontend env.
+4. Verify onchain reads and update production frontend env (`VITE_*_ADDRESS`, `VITE_CHAIN_ID=8453`, and set a dedicated `VITE_RPC_URL` — do not launch on the public-RPC fallback alone).
 
 ## Mainnet Preparation Decisions
 
