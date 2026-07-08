@@ -156,12 +156,15 @@ export function App() {
   const [tradeCount, setTradeCount] = useState('1');
   const [forgeCount, setForgeCount] = useState('1');
   const [tokenIds, setTokenIds] = useState('');
-  const [previewId, setPreviewId] = useState('5');
+  // Selected crystal in the gallery. Empty until the user clicks one of their own crystals —
+  // the gallery is wallet-specific, so there is no arbitrary token-id lookup.
+  const [previewId, setPreviewId] = useState('');
   // Default to 3% (not 1%) — under launch-night concurrent trading, band-crossing races are
   // common; a too-tight default just produces avoidable CostExceedsMaximum/PayoutBelowMinimum reverts.
   const [priceProtection, setPriceProtection] = useState('3');
   const [ownedTokenIds, setOwnedTokenIds] = useState<bigint[]>([]);
   const [ownedSvgs, setOwnedSvgs] = useState<Record<string, string>>({});
+  const [visibleCrystalCount, setVisibleCrystalCount] = useState(24);
   const [pendingApproval, setPendingApproval] = useState<'curve' | 'forge' | null>(null);
   const [curveAllowanceOverride, setCurveAllowanceOverride] = useState<bigint | null>(null);
   const [forgeAllowanceOverride, setForgeAllowanceOverride] = useState<bigint | null>(null);
@@ -525,6 +528,8 @@ export function App() {
     if (!address || !publicClient) {
       setOwnedTokenIds([]);
       setOwnedSvgs({});
+      setVisibleCrystalCount(24);
+      setPreviewId('');
       return;
     }
 
@@ -590,28 +595,14 @@ export function App() {
         owned = scanned.sort((a, b) => Number(a - b));
       }
 
-      const svgEntries = await Promise.all(
-        owned.slice(0, 12).map(async (tokenId) => {
-          const image = await client.readContract({
-            address: contracts.nft,
-            abi: nftAbi,
-            functionName: 'imageSVG',
-            args: [tokenId],
-          });
-          return [tokenId.toString(), image] as const;
-        }),
-      );
-
       if (!cancelled) {
         setOwnedTokenIds(owned);
-        setOwnedSvgs(Object.fromEntries(svgEntries));
       }
     }
 
     loadOwnedCrystals().catch(() => {
       if (!cancelled) {
         setOwnedTokenIds([]);
-        setOwnedSvgs({});
       }
     });
 
@@ -619,6 +610,38 @@ export function App() {
       cancelled = true;
     };
   }, [address, publicClient, isSuccess, nftBalance, totalMinted]);
+
+  // Fetch crystal SVGs in bounded batches as more of the owned list becomes visible, instead
+  // of capping at a fixed count forever — "load more" (visibleCrystalCount) drives the next batch.
+  useEffect(() => {
+    if (!address || !publicClient || ownedTokenIds.length === 0) return;
+
+    let cancelled = false;
+    const client = publicClient;
+    const toFetch = ownedTokenIds.slice(0, visibleCrystalCount).filter((tokenId) => !(tokenId.toString() in ownedSvgs));
+    if (toFetch.length === 0) return;
+
+    Promise.all(
+      toFetch.map(async (tokenId) => {
+        const image = await client.readContract({
+          address: contracts.nft,
+          abi: nftAbi,
+          functionName: 'imageSVG',
+          args: [tokenId],
+        });
+        return [tokenId.toString(), image] as const;
+      }),
+    )
+      .then((entries) => {
+        if (cancelled) return;
+        setOwnedSvgs((prev) => ({ ...prev, ...Object.fromEntries(entries) }));
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [address, publicClient, ownedTokenIds, visibleCrystalCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep pending commitment statuses in sync with the current block height.
   useEffect(() => {
@@ -899,6 +922,8 @@ export function App() {
                 expectedBalance={nftBalance}
                 connected={isConnected}
                 onToggle={toggleTokenId}
+                visibleCount={visibleCrystalCount}
+                onLoadMore={() => setVisibleCrystalCount((count) => count + 24)}
               />
               <button
                 className="button primary full"
@@ -915,36 +940,40 @@ export function App() {
           )}
 
           {mode === 'nft' && (
-            <div className="nft-gallery">
-              <div className="preview">
-                <label>
-                  look up token id
-                  <input value={previewId} onChange={(event) => setPreviewId(event.target.value)} inputMode="numeric" placeholder="e.g. 5" />
-                </label>
+            !isConnected ? (
+              <div className="nft-gallery single">
+                <p className="empty-state">connect your wallet to view your crystal collection.</p>
+              </div>
+            ) : (
+              <div className={previewEnabled ? 'nft-gallery' : 'nft-gallery single'}>
+                <div className="gallery-owned">
+                  <div className="gallery-owned-head">
+                    <h3>your crystals</h3>
+                    {nftBalance !== undefined ? <span className="gallery-count">{nftBalance.toString()} held</span> : null}
+                  </div>
+                  <OwnedCrystals
+                    ownedTokenIds={ownedTokenIds}
+                    ownedSvgs={ownedSvgs}
+                    selectedSet={new Set(previewEnabled ? [previewIdBig.toString()] : [])}
+                    expectedBalance={nftBalance}
+                    connected={isConnected}
+                    onToggle={(tokenId) => setPreviewId(previewId === tokenId.toString() ? '' : tokenId.toString())}
+                    visibleCount={visibleCrystalCount}
+                    onLoadMore={() => setVisibleCrystalCount((count) => count + 24)}
+                  />
+                </div>
                 {previewEnabled ? (
-                  <>
+                  <aside className="preview">
+                    <div className="preview-head">
+                      <h3>crystal #{previewIdBig.toString()}</h3>
+                      <button className="preview-close" onClick={() => setPreviewId('')} aria-label="close detail">×</button>
+                    </div>
                     <div className="svg-box" dangerouslySetInnerHTML={{ __html: svg ?? '<span>loading crystal…</span>' }} />
                     <TraitPanel tokenId={previewIdBig} traits={previewTraits as TraitTuple | undefined} />
-                  </>
-                ) : (
-                  <div className="svg-box">
-                    <span>enter a numeric token id</span>
-                  </div>
-                )}
+                  </aside>
+                ) : null}
               </div>
-              <div className="gallery-owned">
-                <h3>your crystals</h3>
-                <OwnedCrystals
-                  ownedTokenIds={ownedTokenIds}
-                  ownedSvgs={ownedSvgs}
-                  selectedSet={new Set(previewEnabled ? [previewIdBig.toString()] : [])}
-                  expectedBalance={nftBalance}
-                  connected={isConnected}
-                  onToggle={(tokenId) => setPreviewId(tokenId.toString())}
-                />
-                <p className="fee-note">click a crystal to inspect its traits above.</p>
-              </div>
-            </div>
+            )
           )}
 
           {mode === 'activity' && <ActivityFeed publicClient={publicClient} refreshKey={isSuccess} />}
@@ -1002,7 +1031,7 @@ const copy = {
   buy: { short: 'eth to token', kicker: 'trade', title: 'buy or sell Beryl Bits tokens' },
   forge: { short: 'B20 to NFT', kicker: 'representation', title: 'commit + reveal a crystal NFT' },
   redeem: { short: 'NFT to B20', kicker: 'representation', title: 'convert crystal nfts back into B20 units' },
-  nft: { short: 'gallery', kicker: 'gallery', title: 'look up any crystal by id' },
+  nft: { short: 'gallery', kicker: 'gallery', title: 'your crystal collection' },
   activity: { short: 'live feed', kicker: 'activity', title: 'recent crystal activity' },
   docs: { short: 'primitive', kicker: 'docs', title: 'B20 primitive model' },
   system: { short: 'contracts', kicker: 'system', title: 'current primitive state' },
@@ -1143,6 +1172,8 @@ function OwnedCrystals(props: {
   expectedBalance?: bigint;
   connected: boolean;
   onToggle: (tokenId: bigint) => void;
+  visibleCount: number;
+  onLoadMore: () => void;
 }) {
   if (props.ownedTokenIds.length === 0) {
     const message = !props.connected
@@ -1150,23 +1181,35 @@ function OwnedCrystals(props: {
       : props.expectedBalance === undefined
         ? 'loading your crystals...'
         : props.expectedBalance > 0n
-          ? 'scanning your crystals. you can also type token ids manually above.'
+          ? 'scanning your crystals…'
           : 'this wallet does not hold any crystals yet.';
     return <p className="empty-state">{message}</p>;
   }
 
+  const visible = props.ownedTokenIds.slice(0, props.visibleCount);
+  const remaining = props.ownedTokenIds.length - visible.length;
+
   return (
-    <div className="owned-grid">
-      {props.ownedTokenIds.map((tokenId) => {
-        const key = tokenId.toString();
-        return (
-          <button key={key} className={props.selectedSet.has(key) ? 'owned-token selected' : 'owned-token'} aria-pressed={props.selectedSet.has(key)} onClick={() => props.onToggle(tokenId)}>
-            <span>#{key}</span>
-            <div dangerouslySetInnerHTML={{ __html: props.ownedSvgs[key] ?? '<span />' }} />
+    <>
+      <div className="owned-grid">
+        {visible.map((tokenId) => {
+          const key = tokenId.toString();
+          return (
+            <button key={key} className={props.selectedSet.has(key) ? 'owned-token selected' : 'owned-token'} aria-pressed={props.selectedSet.has(key)} onClick={() => props.onToggle(tokenId)}>
+              <div className="crystal-thumb" dangerouslySetInnerHTML={{ __html: props.ownedSvgs[key] ?? '<span>loading…</span>' }} />
+              <span>#{key}</span>
+            </button>
+          );
+        })}
+      </div>
+      {remaining > 0 && (
+        <div className="load-more-row">
+          <button className="button secondary" onClick={props.onLoadMore}>
+            load {Math.min(remaining, 24)} more · {remaining} left
           </button>
-        );
-      })}
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 
