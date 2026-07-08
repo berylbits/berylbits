@@ -8,8 +8,7 @@ Completed before the immutable-core refactor:
 - Removed the prior market-history NFT trait experiment from the active branch.
 - Removed direct team allocation, team sell lock, team vesting, and per-wallet buy cap code.
 - Removed the app proxy/UUPS path and moved the production path to immutable curve/forge/NFT contracts.
-- Prior Base Sepolia B20 + curve/forge/NFT proxy deployment remains live until the next fresh immutable testnet deploy.
-- Updated frontend fallbacks, env examples, docs, and deployment record.
+- Updated frontend fallbacks (later replaced with fail-loud config, see below), env examples, docs, and deployment record.
 - Completed a local contract/system scan and patched defensive validation issues.
 - Improved trait rendering so each trait dimension has a visible 1:1 SVG effect and added tests that fail if a trait dimension stops affecting art.
 
@@ -20,10 +19,12 @@ Completed on `2026-07-07`:
 - Added treasury-only Curve trading pause and limited rescue.
 - Added one-time NFT `bindForge(address)`.
 - Added `previewSVG` golden master hash coverage for art preservation.
-- Moved Forge to a two-step commit/reveal (`commitForge` / `reveal` / `reclaim`) so trait seeds are bound to a commit-block hash unknown to the caller, closing a rarity-sniping gap in the original single-tx `forge(quantity)`.
-- Added frontend trait/rarity panel, pause-aware buy/sell/redeem gating, fail-loud env config, an app-level error boundary, and on-chain discovery of a user's open commitments (via `ForgeCommitted` log scan) so a closed tab never strands a pending forge.
-- Verified local immutable core with `forge test` `35/35`, `forge build --sizes`, and frontend production build.
-- Deployed the immutable core to Base Sepolia and revoked the prior proxy Curve/Forge's B20 `MINT_ROLE`/`BURN_ROLE`, so only the immutable core can mint/burn BBITS.
+- Moved Forge to a two-step commit/reveal (`commitForge` / `reveal` / `reclaim`) so trait seeds are bound to a commit-block hash unknown to the caller, closing a rarity-sniping gap in the original single-tx `forge(quantity)`. Reconfirmed after a mid-session reconsideration of reverting to single-tx forge — commit-reveal was kept.
+- Capped `commitForge` at `MAX_COMMIT_QUANTITY = 100` per commit so `reveal`'s mint loop can never exceed a safe block gas budget (measured ~5M gas at the cap).
+- Removed the Founder Bit gold border overlay from NFT art (metadata `Founder Bit` attribute unchanged, visual only) — an explicit, confirmed art change.
+- Added frontend trait/rarity panel, a dedicated NFT lookup tab, pause-aware buy/sell/redeem gating, fail-loud env config, an app-level error boundary with validated numeric input parsing, on-chain discovery of a user's open commitments (via `ForgeCommitted` log scan) so a closed tab never strands a pending forge, URL-hash tab persistence across reloads, a 3% default price-protection slippage, and a scan ceiling on the owned-crystal `ownerOf` fallback to protect shared RPC endpoints under load.
+- Verified local immutable core with `forge test` `37/37`, `forge build --sizes`, and frontend production build.
+- Deployed a fully fresh stack to Base Sepolia — new native B20 asset plus new Curve/Forge/NFT — after two earlier immutable generations were superseded during hardening (one had its old-B20 roles left ungranted-and-revoked out of scope once the B20 itself was replaced; the other was deployed but never granted roles and is inert). Full history in `deployments/base-sepolia.json`.
 
 ## Current Sepolia Deployment
 
@@ -48,12 +49,11 @@ Verification:
 
 ## Remaining Before Mainnet
 
-1. Wait for Base mainnet `base.b20_asset` activation to return `true`.
+1. Wait for Base mainnet `base.b20_asset` activation to return `true` (checked live, not cached — see mainnet runbook "Activation Preflight"; this is the only current blocker).
 2. Finalize the mainnet `B20_SALT` on deploy day.
-3. Decide whether mainnet reuses a fresh B20 asset or, if ever redeploying Curve/Forge again, revoke the prior pair's roles as done on Sepolia.
-4. Deploy fresh mainnet B20 + immutable curve/forge/NFT contracts.
-5. Fix or skip `ConfigureBerylBitsB20Metadata`'s multisig-role step if `MULTISIG_ADDRESS == DEPLOYER_ADDRESS` (see mainnet runbook "Known gap") — as written it grants then immediately revokes the same roles from the same address when custody is deployer-held.
-6. Verify onchain reads and update production frontend env.
+3. Deploy fresh mainnet B20 + immutable curve/forge/NFT contracts (decision already made: mainnet uses a fresh B20, not a reused one — see "Mainnet Preparation Decisions" below).
+4. Fix or skip `ConfigureBerylBitsB20Metadata`'s multisig-role step if `MULTISIG_ADDRESS == DEPLOYER_ADDRESS` (see mainnet runbook "Known gap") — as written it grants then immediately revokes the same roles from the same address when custody is deployer-held.
+5. Verify onchain reads and update production frontend env.
 
 ## Mainnet Preparation Decisions
 

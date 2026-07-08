@@ -11,9 +11,9 @@ Beryl Bits is designed as a native Base B20 asset plus three immutable app contr
 | `BerylBitsB20Forge` | Converts the B20 primitive between fungible and NFT representations. No setters or pause surface. |
 | `BerylBitsB20NFT` | ERC-721 representation ownership, live supply cap, one-time Forge binding, onchain metadata and SVG. |
 
-Deployed to Base Sepolia on 2026-07-07. The prior proxy system's Curve/Forge had their B20 `MINT_ROLE`/`BURN_ROLE` revoked the same day, so only the immutable core can mint/burn BBITS.
+Deployed to Base Sepolia on 2026-07-07 as a fully fresh stack: a brand-new native B20 asset (not reused from any prior deployment) plus freshly deployed, non-upgradeable Curve/Forge/NFT. No prior Curve/Forge ever held roles on this B20 token, so there was nothing to revoke on this generation; the retired proxy system's Curve/Forge (a different, earlier B20 token) had their roles revoked separately. Full deployment history — proxy, two abandoned intermediate immutable generations, and this final fresh-B20 set — is in [`deployments/base-sepolia.json`](../deployments/base-sepolia.json).
 
-Current local verification for the immutable core is `forge test` `35/35`, `forge build --sizes` passing, `BerylBitsB20NFT` runtime `18,429 B`, and frontend production build passing. Live verification: `script/b20-readiness.sh` passed and `script/sepolia-smoke.sh` completed two full `buy -> commitForge -> reveal -> redeem/sell` cycles with zero commitments left open.
+Current local verification for the immutable core is `forge test` `37/37`, `forge build --sizes` passing, `BerylBitsB20NFT` runtime `18,067 B`, and frontend production build passing. Live verification: `script/b20-readiness.sh` passed and `script/sepolia-smoke.sh` completed two full `buy -> commitForge -> reveal -> redeem/sell` cycles with zero commitments left open.
 
 Removed from the active architecture:
 
@@ -62,7 +62,7 @@ Curve B20 mint/burn calls use native B20 memos:
 
 Forge is a two-step commit-reveal so trait rarity cannot be sniped from the mempool.
 
-- `commitForge(quantity)` escrows `quantity` BBITS in the forge and records a `Commitment{user, quantity, commitBlock}`. Reserves NFT supply slots via `totalCommittedUnits`.
+- `commitForge(quantity)` escrows `quantity` BBITS in the forge and records a `Commitment{user, quantity, commitBlock}`. Reserves NFT supply slots via `totalCommittedUnits`. Capped at `MAX_COMMIT_QUANTITY = 100` per commit (~5M gas for `reveal`'s mint loop at the cap, measured in tests) so `reveal` can never exceed a safe block gas budget regardless of chain gas-limit changes; larger batches need multiple commits.
 - `reveal(commitmentId)` (callable by anyone, in any block strictly after `commitBlock` and before `blockhash(commitBlock)` falls out of the 256-block window) burns the escrow, derives the seed salt as `keccak256(blockhash(commitBlock), commitmentId)`, and mints `quantity` NFTs.
 - `reclaim(commitmentId)` (owner-only, after `blockhash(commitBlock)` is unreachable) returns the escrowed BBITS if reveal was never called.
 - `redeem(tokenIds)` burns NFTs and mints BBITS back.
@@ -110,4 +110,14 @@ Mainnet deploy must first verify `base.b20_asset == true` through the Activation
 
 ## Frontend
 
-The frontend reads the active B20, curve, forge, and NFT addresses from env with Base Sepolia fallbacks. Buy quantity is limited only by remaining curve capacity. Sell quantity is limited by the connected wallet's BBITS balance.
+The frontend reads the active B20, curve, forge, and NFT addresses from `VITE_*_ADDRESS` env vars with **no fallback**: a missing address throws `ConfigMissingError` at boot and renders a full-screen "Setup required" message, so a misconfigured deploy can never silently talk to a stale contract. Buy quantity is limited only by remaining curve capacity. Sell quantity is limited by the connected wallet's BBITS balance. Forge quantity is limited to `MAX_COMMIT_QUANTITY` (100) per commit, read live from the contract.
+
+Other frontend behavior worth knowing:
+
+- `main.tsx` wraps the app in an error boundary; all user-entered numeric fields (trade units, forge quantity, token ids, preview id) go through validating parsers that return a safe default instead of throwing, so bad input can't blank the page.
+- The `buy`/`sell` and `redeemAndSell` actions disable themselves with an explanation when `curve.tradingPaused()` is true; plain `redeem` stays enabled, matching the contract's pause semantics.
+- Pending Forge commitments are recovered on load by scanning `ForgeCommitted` logs filtered by the connected address (not just kept in React state), so closing the tab between commit and reveal doesn't strand a user.
+- A dedicated `nft` tab looks up any token id's traits/rarity independent of the buy/forge/redeem flow (this replaced an earlier "preview" box in the state rail).
+- The active tab is stored in the URL hash so a reload (or a shared link) restores the same tab instead of resetting to `buy`.
+- Price protection (slippage) defaults to `3%`, not `1%`, given expected band-crossing contention under concurrent trading load.
+- The owned-crystal `ownerOf` fallback scan (used when event-log indexing is incomplete) is capped at 2,000 minted tokens to avoid hammering a shared RPC endpoint as the collection grows; above that, users fall back to manual token-id entry.

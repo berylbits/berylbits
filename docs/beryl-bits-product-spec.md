@@ -24,7 +24,7 @@ The current product intentionally restores the original seed-based NFT variety. 
 |---|---|
 | Buy | ETH enters curve, user receives BBITS. |
 | Sell | User burns BBITS through curve and receives ETH payout. |
-| Forge | User escrows BBITS via `commitForge`, then `reveal`s in a later block to mint crystal NFTs with an unpredictable trait seed. |
+| Forge | User escrows BBITS via `commitForge` (max 100 per commit), then `reveal`s in a later block to mint crystal NFTs with an unpredictable trait seed. |
 | Redeem | User converts crystal NFTs back into BBITS. |
 | Redeem and sell | User burns NFT and exits to ETH in one transaction. |
 
@@ -81,7 +81,7 @@ Visual mapping:
 
 ## Current Base Sepolia
 
-These addresses are the current immutable, commit-reveal deployment (2026-07-07). The prior proxy deployment's Curve/Forge had their B20 `MINT_ROLE`/`BURN_ROLE` revoked the same day.
+These addresses are a fully fresh deployment (2026-07-07): a brand-new native B20 asset plus freshly deployed, non-upgradeable Curve/Forge/NFT. No prior Curve/Forge ever held roles on this B20 token. Full deployment history is in [`deployments/base-sepolia.json`](../deployments/base-sepolia.json).
 
 | Contract | Address |
 |---|---|
@@ -92,8 +92,8 @@ These addresses are the current immutable, commit-reveal deployment (2026-07-07)
 
 ## Current Implementation Verification
 
-- Immutable app contracts replace the prior proxy/UUPS path; Forge additionally moved to commit-reveal to remove seed predictability.
-- Local `forge test` passes `35/35`.
-- `BerylBitsB20NFT` runtime is `18,429 B`, below EIP-170.
+- Immutable app contracts replace the prior proxy/UUPS path; Forge additionally moved to commit-reveal (capped at 100 units per commit) to remove seed predictability.
+- Local `forge test` passes `37/37`.
+- `BerylBitsB20NFT` runtime is `18,067 B`, below EIP-170.
 - Art production is protected by visible trait-dimension tests and locked `previewSVG` golden hashes.
 - Live on Base Sepolia: `script/b20-readiness.sh` passed; `script/sepolia-smoke.sh` completed two full `buy -> commitForge -> reveal -> redeem/sell` cycles with zero commitments left open.

@@ -43,17 +43,32 @@
 - `redeem` must remain available while Curve trading is paused.
 - `redeemAndSell` may fail while paused because it uses Curve sell.
 - NFT Forge binding is one-time through `bindForge(address)`.
+- Forge uses two-step commit/reveal (`commitForge` / `reveal` / `reclaim`), not a
+  single-tx `forge(quantity)`: the trait seed is bound to `blockhash(commitBlock)`,
+  which is unknown to the caller at commit time. This was an explicit, confirmed
+  decision to close a rarity-sniping gap — do not revert to single-tx forge without
+  the user explicitly asking again.
+- `commitForge` is capped at `MAX_COMMIT_QUANTITY = 100` per commit so `reveal`'s
+  mint loop can never exceed a safe block gas budget.
+- NFT art: the Founder Bit tier (tokenId ≤ 200) no longer renders a gold border
+  overlay — this was an explicit, confirmed art change. The `Founder Bit` metadata
+  attribute is unchanged; only the SVG frame was removed. Do not restore the gold
+  frame without the user explicitly asking again.
 
 ## Current Live Addresses
 
-These Base Sepolia addresses are from the prior proxy deployment. They are live historical testnet state, not the current immutable code path.
+The current Base Sepolia deployment is a fully fresh stack: a brand-new native B20
+asset (not reused from any prior deployment) plus freshly deployed, non-upgradeable
+Curve/Forge/NFT. Full history (including retired proxy and abandoned intermediate
+generations) is in [`deployments/base-sepolia.json`](deployments/base-sepolia.json).
 
-- B20: `0xb200000000000000000000A4708E1f0d024AAf5c`
-- Curve: `0xb08285f34e831C0B0dc35955A2e741FE63f1Ab7F`
-- Forge: `0xE99177822ae6B0D2D80A43F3dEcCfA9779D96543`
-- NFT: `0xE918e9114D0c6131a04a606740827d6885Aad026`
+- B20: `0xb20000000000000000000014d25dae62e6f28275`
+- Curve: `0xeAE661d54108AC46C9B42d1E6e4ec18Bb55cA566`
+- Forge: `0x2e1AA50aEC1c026f7Fc2828063356eB2916DE0b8`
+- NFT: `0x097DCEb9D1b2E3889dbA0305F33f73015E59e60c`
 
-Before treating Sepolia as current code, perform a fresh immutable Sepolia deploy and smoke test.
+`script/b20-readiness.sh` and `script/sepolia-smoke.sh` (commit/reveal-aware) both
+pass against this deployment as of the date in `deployments/base-sepolia.json`.
 
 ## Safety Rules
 
@@ -97,9 +112,28 @@ cd frontend && npm run build
 
 Current expected local status:
 
-- `forge test`: `25/25` passing.
-- `BerylBitsB20NFT` runtime: `18,451 B`, below EIP-170.
+- `forge test`: `37/37` passing.
+- `BerylBitsB20NFT` runtime: `18,067 B`, below EIP-170.
 - Frontend production build passes with known wallet-package Rollup/chunk warnings.
+
+## Frontend Notes
+
+- `frontend/src/config.ts` is fail-loud: missing `VITE_*_ADDRESS` env vars throw
+  `ConfigMissingError` at boot (shown as a full-screen "Setup required" message via
+  `main.tsx`'s error handling) instead of silently falling back to any hardcoded
+  address. Never reintroduce a silent address fallback.
+- `main.tsx` wraps `<App />` in an `ErrorBoundary`; `App.tsx` parses all numeric user
+  input through `safeUnits`/`safeIdList`/`safeTokenId` (never raw `BigInt(...)` on
+  unvalidated input) so a bad keystroke can't blank the whole page.
+- Active tab persists across reloads via the URL hash (`readModeFromHash` /
+  `window.history.replaceState`), including a `nft` gallery tab for looking up any
+  token id's traits independent of the buy/forge/redeem flow.
+- Forge UI is two-step (commit, then reveal) to match the contract; pending
+  commitments are discovered on load via a `ForgeCommitted` log scan filtered by
+  the connected address, not just kept in memory, so a closed tab doesn't strand
+  a user mid-forge.
+- Price protection defaults to `3%` (not `1%`) given expected band-crossing
+  contention under concurrent trading load.
 
 ## Documentation Rules
 
