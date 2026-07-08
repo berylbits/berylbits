@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "slug": "b20",
+  "provider": "BlueAgent",
+  "providerUrl": "https://blueagent.dev",
+  "logo": "logo.svg",
+  "demo": {
+    "title": "check-b20.sh",
+    "language": "bash",
+    "code": "cast call 0xB20f000000000000000000000000000000000000 \"isB20(address)(bool)\" $TOKEN --rpc-url https://mainnet.base.org"
+  },
+  "setup": [
+    "Requires curl and cast (Foundry) for on-chain reads",
+    "No API key, no payment — calls public Base RPC directly"
+  ],
+  "install": {
+    "type": "bankr",
+    "repoPath": "skills/b20",
+    "command": "install the b20 skill from https://github.com/madebyshun/blueagent-skill/tree/main/skills/b20"
+  }
+}
