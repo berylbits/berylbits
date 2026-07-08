@@ -82,6 +82,12 @@ pass against this deployment as of the date in `deployments/base-sepolia.json`.
 
 ## Mainnet Gate
 
+Current status: deployer wallet is funded, `ConfigureBerylBitsB20Metadata`'s
+deployer/multisig role-gap is fixed, and the immutable core is verified on Sepolia.
+The **only** remaining blocker before broadcasting is Base mainnet `base.b20_asset`
+activation returning `true`. Everything else in the deploy order below is ready to
+run as soon as that flips.
+
 Mainnet B20 activation must be checked before any mainnet broadcast:
 
 ```bash
@@ -126,8 +132,19 @@ Current expected local status:
   input through `safeUnits`/`safeIdList`/`safeTokenId` (never raw `BigInt(...)` on
   unvalidated input) so a bad keystroke can't blank the whole page.
 - Active tab persists across reloads via the URL hash (`readModeFromHash` /
-  `window.history.replaceState`), including a `nft` gallery tab for looking up any
-  token id's traits independent of the buy/forge/redeem flow.
+  `window.history.replaceState`).
+- The `nft` gallery tab is wallet-scoped: it only shows the connected wallet's own
+  crystals (the earlier arbitrary "look up any token id" box was removed). Owned
+  crystals load in pages of 24 with a "load more" button — both which tokens render
+  and which thumbnails get fetched are capped to the current page, so a wallet
+  holding hundreds of crystals doesn't unbound the page height or the RPC call
+  count. Selecting a crystal opens a sticky detail panel (trait chips + SVG) next to
+  the grid instead of a permanently-visible empty box.
+- `wagmi.ts` uses `fallback()` across multiple public RPC endpoints
+  (`publicnode.com` first, chain default second) when `VITE_RPC_URL` is unset, so
+  one timing-out public endpoint doesn't leave the whole UI unable to read chain
+  state. Still set a dedicated `VITE_RPC_URL` (Alchemy/QuickNode/etc.) in
+  production — public endpoints are best-effort only.
 - Forge UI is two-step (commit, then reveal) to match the contract; pending
   commitments are discovered on load via a `ForgeCommitted` log scan filtered by
   the connected address, not just kept in memory, so a closed tab doesn't strand
