@@ -50,7 +50,7 @@
     "curveExcessETHWei": "0",
     "nftForgeBinding": "0x6298a08ea0e3D376cdb28f8fae7158E25E55D9c4",
     "nftLiveSupply": 0,
-    "nftTotalMinted": 0,
+    "nftTotalMinted": 1,
     "forgeTotalCommittedUnits": 0,
     "primitiveInvariantHolds": true,
     "curveMintRole": true,
@@ -61,6 +61,30 @@
     "deployerPauseRole": true,
     "deployerUnpauseRole": true,
     "deployerMetadataRole": true,
-    "smoke": "Not run automatically on mainnet to avoid consuming the first NFT token ids; run an explicit small smoke only if the user accepts token-id consumption."
+    "smoke": {
+      "status": "passed",
+      "ranAt": "2026-07-09",
+      "actor": "0xF00e1844903586a83a7A2d8ec28f4DCB5e31DeCa",
+      "flow": "buy 1 BBITS, approve Forge, commitForge(1), reveal(1), redeemAndSell([1])",
+      "consumedTokenIds": [1],
+      "transactions": {
+        "buyOne": "0xd4bae0c96af1f627f5b306b7ef266d99e77f926459d86dbdca5912e9afaf92cf",
+        "approveForge": "0x3d1b0889942b4ff10eea4a44a06a08329d3234b4f2a51c8fe678004d4527e4b9",
+        "commitForge": "0x691fcf20d70b19562d04140cb3361d26e25336dc01760c70ba9657235eea60c7",
+        "reveal": "0xfc59e08d8ea91ad529649f0da011cecc8d5381c949aed4840f2b415b4d16288c",
+        "redeemAndSell": "0x9420d5672e05e255f3d2e4c2789e0109de3d9f242525ad420fc51ee59191bcba"
+      },
+      "finalState": {
+        "tokenTotalSupplyWei": "0",
+        "curveMarketOutstandingUnits": 0,
+        "nftLiveSupply": 0,
+        "nftTotalMinted": 1,
+        "forgeTotalCommittedUnits": 0,
+        "primitiveInvariantHolds": true,
+        "curveLiabilityWei": "0",
+        "curveExcessETHWei": "0",
+        "quoteBuyOneWei": "500000000000000"
+      }
+    }
   }
 }

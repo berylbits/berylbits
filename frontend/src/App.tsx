@@ -264,19 +264,18 @@ export function App() {
   }, [address, localCommitments]);
 
   // A commitment loaded from localStorage may already be settled on-chain (revealed or
-  // reclaimed from another tab/device). Re-check once per connect so stale local entries
-  // don't linger forever.
+  // reclaimed from another tab/device). Re-check the visible local list against chain state
+  // so stale local entries don't linger after a smoke run, another tab, or a wallet switch.
   useEffect(() => {
     if (!address || !publicClient) return;
-    const stored = loadStoredCommitments(contracts.chainId, contracts.forge, address);
-    if (stored.length === 0) return;
+    if (localCommitments.length === 0) return;
     let cancelled = false;
     const client = publicClient;
 
     client
       .multicall({
         allowFailure: true,
-        contracts: stored.map((c) => ({
+        contracts: localCommitments.map((c) => ({
           address: contracts.forge,
           abi: forgeAbi,
           functionName: 'commitments' as const,
@@ -286,7 +285,7 @@ export function App() {
       .then((results) => {
         if (cancelled) return;
         const stillOpenIds = new Set(
-          stored
+          localCommitments
             .filter((c, index) => {
               const result = results[index];
               if (result.status !== 'success') return true; // keep on read failure, don't drop optimistically
@@ -295,7 +294,10 @@ export function App() {
             })
             .map((c) => c.id.toString()),
         );
-        setLocalCommitments((prev) => prev.filter((c) => stillOpenIds.has(c.id.toString()) || c.status === 'revealed'));
+        setLocalCommitments((prev) => {
+          const next = prev.filter((c) => stillOpenIds.has(c.id.toString()));
+          return next.length === prev.length ? prev : next;
+        });
       })
       .catch(() => {
         // Leave local state as-is; better to show a possibly-stale commitment than to lose it.
@@ -304,7 +306,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [address, publicClient]);
+  }, [address, publicClient, localCommitments]);
 
   // Recover open commitments from chain on connect/reload. localStorage (above) already
   // covers the common same-browser-reload case instantly; this is a slower best-effort
