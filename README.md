@@ -6,7 +6,7 @@ Beryl Bits uses one shared economic unit in two forms: the native Base B20 fungi
 
 ## Current Base Sepolia
 
-These are the live testnet addresses for the current immutable, commit-reveal production code, deployed 2026-07-07. The prior proxy deployment's Curve/Forge had their B20 `MINT_ROLE`/`BURN_ROLE` revoked the same day and can no longer mint or burn BBITS.
+These are the live testnet addresses for a fully fresh deployment: a brand-new native B20 asset (not reused from any prior deployment) plus freshly deployed, non-upgradeable Curve/Forge/NFT. No prior Curve/Forge ever held roles on this B20 token. Full history — including the retired proxy and two abandoned intermediate generations — is in [`deployments/base-sepolia.json`](deployments/base-sepolia.json).
 
 | Contract | Address |
 |---|---|
@@ -19,9 +19,9 @@ These are the live testnet addresses for the current immutable, commit-reveal pr
 
 Deployed and smoke-tested on Base Sepolia (`buy -> commitForge -> reveal -> redeemAndSell` and `buy -> commitForge -> reveal -> redeem -> sell`, both cycles closed with zero open commitments). Local verification for the immutable core:
 
-- `forge test`: `35/35` passing.
+- `forge test`: `37/37` passing.
 - `forge build --sizes`: passing.
-- `BerylBitsB20NFT` runtime: `18,429 B`, below EIP-170.
+- `BerylBitsB20NFT` runtime: `18,067 B`, below EIP-170.
 - `frontend npm run build`: passing.
 
 ## How It Works
@@ -32,7 +32,7 @@ ETH <- sell <- Beryl Bits token <- redeem <- Crystal NFT
 ```
 
 - Buy and sell primitive B20 units against the curve.
-- Forge converts `1 token` into `1 NFT` through a two-step commit/reveal so the trait seed can't be sniped: `commitForge` escrows the token, `reveal` (any later block, up to 256 blocks) mints using a seed bound to the commit block's hash.
+- Forge converts `1 token` into `1 NFT` through a two-step commit/reveal so the trait seed can't be sniped: `commitForge` escrows the token (max `100` units per commit, to keep `reveal`'s mint loop within a safe gas budget), `reveal` (any later block, up to 256 blocks) mints using a seed bound to the commit block's hash.
 - Redeem converts `1 NFT` back into `1 token`.
 - `redeemAndSell` wraps `NFT -> token -> ETH`.
 - NFTs have no guaranteed ETH floor.
@@ -88,7 +88,16 @@ Every metadata trait has a visible SVG effect:
 - `Class` changes the outer frame.
 - `Mythic` and `Radiant` add rare animated overlays.
 
-Tests assert that changing any trait dimension changes the rendered SVG.
+Tests assert that changing any trait dimension changes the rendered SVG. Founder Bit (tokenId ≤ 200) no longer renders a gold border overlay — the `Founder Bit` metadata attribute is unchanged, only the SVG frame was removed.
+
+## Frontend
+
+- Contract addresses are fail-loud: a missing `VITE_*_ADDRESS` throws at boot and shows a "Setup required" screen instead of silently falling back to a hardcoded address.
+- An app-level error boundary plus validated numeric parsing means bad input (e.g. typing a letter into a token-id field) shows an inline error instead of blanking the page.
+- Buy/sell/redeem-and-sell disable and explain themselves when Curve trading is paused; plain `redeem` stays available.
+- A trait/rarity panel and a dedicated NFT lookup tab expose any token's traits and rarity percentages, independent of the buy/forge/redeem flow.
+- Forge is two steps in the UI (commit, then reveal) to match the contract. Open commitments are discovered on load via an on-chain log scan, so a closed tab never strands a pending forge.
+- The active tab persists across reloads via the URL hash.
 
 ## Build And Test
 

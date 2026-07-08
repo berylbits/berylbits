@@ -74,7 +74,7 @@ base-forge script script/ConfigureBerylBitsB20Metadata.s.sol:ConfigureBerylBitsB
   --private-key "$DEPLOYER_PRIVATE_KEY"
 ```
 
-**Known gap:** this script grants `METADATA_ROLE`/`PAUSE_ROLE`/`UNPAUSE_ROLE` to `MULTISIG_ADDRESS` and then revokes the same roles from the deployer. If `MULTISIG_ADDRESS == DEPLOYER_ADDRESS` (true in the current Sepolia `.env`, matching the "initial custody is deployer-held" precondition above), the grant and revoke cancel out and **no address ends up holding these roles**. Before running this on mainnet with deployer-held custody, either skip this script until a real multisig address exists, or patch it to skip the revoke when `multisig == msg.sender`.
+**Fixed (previously a known gap):** this script grants `METADATA_ROLE`/`PAUSE_ROLE`/`UNPAUSE_ROLE` to `MULTISIG_ADDRESS`, then only revokes those roles from the deployer when `MULTISIG_ADDRESS != DEPLOYER_ADDRESS`. If `MULTISIG_ADDRESS == DEPLOYER_ADDRESS` (true in the current Sepolia `.env`, matching the "initial custody is deployer-held" precondition above), the revoke step is skipped so the deployer retains the roles instead of the grant/revoke canceling out and leaving no address holding them.
 
 5. If a Curve/Forge pair on this same B20 token was deployed previously, revoke its `MINT_ROLE`/`BURN_ROLE` now that the new pair is confirmed working — otherwise both systems can mint/burn the shared supply:
 

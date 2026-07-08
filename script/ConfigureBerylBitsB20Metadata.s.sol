@@ -43,13 +43,18 @@ contract ConfigureBerylBitsB20Metadata is Script {
         token.grantRole(unpauseRole, multisig);
 
         // Hand operational roles off to the multisig; do not leave deployer with lingering write access.
-        token.revokeRole(metadataRole, msg.sender);
-        token.revokeRole(pauseRole, msg.sender);
-        token.revokeRole(unpauseRole, msg.sender);
+        // Skip revocation when multisig == deployer (deployer-held custody), since revoking here
+        // would immediately strip the role right back off the same address that just received it.
+        if (multisig != msg.sender) {
+            token.revokeRole(metadataRole, msg.sender);
+            token.revokeRole(pauseRole, msg.sender);
+            token.revokeRole(unpauseRole, msg.sender);
+            console.log("Configured B20 metadata; roles transferred to multisig, deployer revoked.");
+        } else {
+            console.log("Configured B20 metadata; multisig == deployer, roles retained under deployer custody.");
+        }
 
         vm.stopBroadcast();
-
-        console.log("Configured B20 metadata; roles transferred to multisig, deployer revoked.");
     }
 
     function _addressString(address account) internal pure returns (string memory) {
