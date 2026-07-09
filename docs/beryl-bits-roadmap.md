@@ -74,10 +74,22 @@ Verification:
 - NFT is bound to Forge, `liveSupply = 0`, `totalMinted = 0`.
 - Mainnet forge smoke was not run automatically to avoid consuming the first NFT token ids.
 
-## Remaining After Mainnet
+## Completed After Mainnet
 
-1. Set Vercel production env with the mainnet addresses, `VITE_CHAIN_ID=8453`, `VITE_NFT_START_BLOCK=48379321`, and the dedicated production `VITE_RPC_URL`.
-2. Decide whether to run an explicit small mainnet smoke that consumes an NFT token id, or preserve token ids and rely on read-only checks plus Sepolia smoke.
+- Vercel production env set with the mainnet addresses, `VITE_CHAIN_ID=8453`, `VITE_NFT_START_BLOCK=48379321`, and a dedicated Alchemy `VITE_RPC_URL` (public endpoints kept as fallback). Verified live against the deployed bundle.
+- Ran two explicit mainnet smokes consuming NFT token ids 1 and 2 (`buy -> commitForge -> reveal -> redeemAndSell`), both fully round-tripped back to zero balances/liability. See [`deployments/base-mainnet.json`](../deployments/base-mainnet.json).
+- Verified Curve, Forge, and NFT source on Basescan (all three previously unverified, which was causing Rabby Wallet's transaction simulator to show a false-positive "Simulation Failed" — MetaMask was unaffected since it doesn't run the same pre-flight decode/simulate step). Rabby-side simulation errors may still surface after verification for wallets relying on stale caches; the transaction itself succeeds on-chain either way (confirmed via direct `eth_call`/`estimateGas`).
+- Restricted the Alchemy API key and WalletConnect Cloud project to the `berylbits.xyz` / `www.berylbits.xyz` domains (apex 308-redirects to `www`).
+- Fixed a WalletConnect-only crash: RainbowKit's QR modal (via `cuer`) passes `border: 0` to the `qr` package, which `qr@0.6.0` rejects (`invalid border=0`). Pinned `qr` to `0.5.5` via a `package.json` override. MetaMask was unaffected (no QR/WalletConnect codepath); Rabby, Rainbow, Trust, and other WalletConnect-based wallets were fully blocked before this fix.
+- Added a 100-item batch cap on `redeem`/`redeemAndSell` NFT selection in the frontend (matches `MAX_COMMIT_QUANTITY`) to keep large redemptions from hitting the block gas limit.
+- Added `x.com/berylbits` and `opensea.io/collection/berylbits` links to the header, left of Connect Wallet.
+
+## Open / Optional
+
+- Nothing currently blocks normal use. Remaining items are polish, not launch blockers:
+  - Consider code-splitting the frontend bundle (Vite warns some chunks exceed 500 kB after minification).
+  - Monitor Alchemy `Peak Throughput` (currently far under the 10,000 CU/s cap) if traffic grows; upgrade tier if needed.
+  - `deployments/base-mainnet.json` should not be overwritten by a future mainnet redeploy — write a fresh dated file instead and keep this one for history.
 
 ## Mainnet Preparation Decisions
 

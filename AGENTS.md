@@ -114,6 +114,31 @@ BASE_MAINNET_RPC_URL=https://mainnet.base.org bash script/mainnet-activation-pre
 If `base.b20_asset` is false, stop. No mainnet broadcast. If true, still require
 explicit user approval before any broadcast.
 
+Curve, Forge, and NFT are verified on Basescan (Etherscan V2 unified API,
+`--chain 8453`). The B20 token itself is a factory-created precompile asset,
+not separately verified the same way.
+
+## Known Wallet-Side Quirks (not contract bugs)
+
+- Rabby Wallet may show a false-positive "Simulation Failed" warning on `buy`/
+  `sell` calls to Curve. Root-caused: Curve has overloaded `buy(uint256)` /
+  `buy(uint256,uint256)` functions, and Rabby's simulator appears to mishandle
+  this. Confirmed via direct `eth_call`/`estimateGas` with identical
+  parameters that the transaction succeeds on-chain regardless — this is
+  Rabby's own simulation backend, not a contract issue. MetaMask is unaffected
+  (no pre-flight simulation of this kind).
+- Any WalletConnect-based wallet (Rabby, Rainbow, Trust, etc.) needs
+  `frontend/package.json`'s `overrides.qr` pinned below `0.6.0` (currently
+  `0.5.5`) — RainbowKit's QR modal passes `border: 0`, which `qr@0.6.0`
+  rejects with `invalid border=0`, crashing the whole app for those wallets.
+  MetaMask is unaffected (no QR/WalletConnect codepath). Do not let this
+  override drift back to `~0`/latest without re-checking the `qr` package's
+  border validation.
+- Alchemy RPC key and WalletConnect Cloud project are both domain-restricted
+  to `berylbits.xyz` / `www.berylbits.xyz`. If either service is swapped or a
+  new key is issued, both domains must be re-added (apex 308-redirects to
+  `www`, but some services check the literal Origin before the redirect).
+
 ## Verification
 
 Run these before claiming the repo is ready:
