@@ -769,7 +769,15 @@ export function App() {
           <p className="mark">beryl bits</p>
           <p className="submark">built on Base B20 standard</p>
         </div>
-        <ConnectButton accountStatus="address" chainStatus="name" showBalance={false} />
+        <div className="topbar-actions">
+          <a href="https://x.com/berylbits" target="_blank" rel="noopener noreferrer" className="social-link">
+            x
+          </a>
+          <a href="https://opensea.io/collection/berylbits" target="_blank" rel="noopener noreferrer" className="social-link">
+            opensea
+          </a>
+          <ConnectButton accountStatus="address" chainStatus="name" showBalance={false} />
+        </div>
       </header>
 
       {paused ? (

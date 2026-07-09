@@ -68,6 +68,26 @@ button {
   border-bottom: 1px solid var(--line);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.social-link {
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.social-link:hover {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+
 .mark,
 .submark,
 .eyebrow,
